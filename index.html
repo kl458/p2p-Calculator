@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="P2P Calc">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23163b36'/%3E%3Cstop offset='100%25' stop-color='%230b1220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='58' fill='none' stroke='%2375e0ae' stroke-width='6' stroke-dasharray='150 32' stroke-linecap='round'/%3E%3Cpath d='M134 52l6 17-17-4M46 128l-6-17 17 4' fill='none' stroke='%2375e0ae' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='90' y='108' font-family='-apple-system,sans-serif' font-size='56' font-weight='800' fill='%23f4f7fb' text-anchor='middle'%3E%D6%8F%3C/text%3E%3C/svg%3E">
+<title>P2P Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f30;--panel2:#1b293d;--line:#29384d;--text:#f4f7fb;--muted:#9aabc0;--accent:#75e0ae;--blue:#8db7ff;--danger:#ff8585}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(160deg,#101d30,#080e19 55%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(86px + env(safe-area-inset-bottom))}
+main{max-width:620px;margin:auto}
+.top{padding:22px 2px 16px}.eyebrow{font-size:11px;letter-spacing:1.6px;color:var(--blue);font-weight:800}.top h1{font-size:28px;margin:7px 0 5px}.sub{color:var(--muted);font-size:13px;line-height:1.45}
+.panel{background:rgba(20,31,48,.96);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}.panel h2{font-size:16px;margin:0 0 15px}.field{margin:14px 0}.field label{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:8px}.value{color:var(--text);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 .field{margin:6px 0}
+input[type=number]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--text);font-size:17px;outline:none}
+input:focus{border-color:var(--blue)}input[type=range]{width:100%;accent-color:var(--accent)}
+.pills{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.pills button,.smallbtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 4px;font-weight:700}.pills button.active{background:#244a42;border-color:#4a987b;color:#b8ffda}
+.hero{background:linear-gradient(135deg,#163b36,#14283a);border:1px solid #2d6957;border-radius:17px;padding:17px}.hero.loss{background:linear-gradient(135deg,#3b161e,#14283a);border-color:#692d38}.hero .caption{color:#b6d8cd;font-size:12px}.profit{font-size:32px;font-weight:850;color:#9af0c3;margin:6px 0 14px;letter-spacing:-.8px}.hero.loss .profit{color:var(--danger)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:rgba(4,12,22,.25);border-radius:11px;padding:11px}.stat small{display:block;color:#b4c5d4;font-size:11px;line-height:1.3}.stat strong{display:block;margin-top:5px;font-size:16px}
+.rows{margin-top:13px}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}.row:last-child{border:0}.row span{color:var(--muted)}.row b{text-align:right}
+.note{font-size:12px;line-height:1.5;color:var(--muted);margin:12px 2px}.cards{display:none;margin-top:12px}.cards.show{display:block}.cardrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.positive{color:var(--accent)}.actions{display:flex;gap:9px;margin-top:12px}.actions button{flex:1;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:700}
+footer{text-align:center;color:#74869c;font-size:11px;padding:16px 0 8px}
+
+/* Вкладки и нижнее меню iOS */
+.tab-content{display:none}.tab-content.active{display:block}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(14,22,36,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 16px calc(8px + env(safe-area-inset-bottom));z-index:100}
+.tabbtn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:4px 20px;cursor:pointer}
+.tabbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbtn.active{color:var(--accent)}
+
+@media(max-width:370px){.pills{grid-template-columns:repeat(3,1fr)}.profit{font-size:28px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<main>
+  <!-- ВКЛАДКА 1: ОБОРОТЫ И КАРТЫ -->
+  <div id="tab-turnover" class="tab-content active">
+    <header class="top">
+      <div class="eyebrow">PERSONAL FINANCE TOOL</div>
+      <h1>P2P Calculator</h1>
+      <div class="sub">Калькулятор оборота, спреда и расчётной прибыли. Покупка + продажа считаются одним круговым оборотом.</div>
+    </header>
+
+    <section class="panel">
+      <h2>01 / Банковские карты</h2>
+      <div class="field"><label>Количество карт <b class="value" id="cardsV">5</b></label><input id="cards" type="range" min="1" max="10" value="5"></div>
+      <div class="field"><label>Месячный лимит одной карты (AMD)</label><input id="limit" type="number" min="0" step="50000" value="4500000"></div>
+    </section>
+
+    <section class="panel">
+      <h2>02 / Оборотные круги</h2>
+      <div class="field"><label>Сумма одного круга на одну карту (AMD)</label><input id="amount" type="number" min="0" step="1000" value="50000"></div>
+      <div class="field"><label>Кругов в день на одну карту</label><div class="pills" id="dailyPills"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3" class="active">3</button></div></div>
+      <div class="field"><label>Рабочих дней в месяц <b class="value" id="daysV">30</b></label><input id="days" type="range" min="1" max="31" value="30"></div>
+    </section>
+
+    <section class="panel">
+      <h2>03 / Доходность</h2>
+      <div class="field"><label>Спред</label><div class="pills" id="spreadPills"><button data-v=".8">0,8%</button><button data-v=".9">0,9%</button><button data-v="1" class="active">1%</button><button data-v="1.1">1,1%</button><button data-v="1.2">1,2%</button><button data-v="1.5">1,5%</button></div></div>
+      <div class="field"><label>Дополнительные расходы / комиссии (%)</label><input id="fee" type="number" min="0" step=".1" value="0"></div>
+      <div class="field"><label>Рабочий капитал (AMD)</label><input id="capital" type="number" min="0" step="10000" value="250000"></div>
+    </section>
+
+    <section class="panel">
+      <h2>04 / Результат расчёта</h2>
+      <div class="hero">
+        <div class="caption">Расчётная прибыль за месяц после указанных расходов</div>
+        <div class="profit" id="profit">225 000 ֏</div>
+        <div class="stats">
+          <div class="stat"><small>Оборот за месяц</small><strong id="turnover">22 500 000 ֏</strong></div>
+          <div class="stat"><small>Лимит всех карт</small><strong id="capacity">22 500 000 ֏</strong></div>
+          <div class="stat"><small>Средняя прибыль в день</small><strong id="dailyProfit">7 500 ֏</strong></div>
+          <div class="stat"><small>Прибыль с одного круга</small><strong id="roundProfit">500 ֏</strong></div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><span>Оборот на одну карту</span><b id="perCard">4 500 000 ֏</b></div>
+        <div class="row"><span>Кругов на карту за месяц</span><b id="rounds">90</b></div>
+        <div class="row"><span>Общие расходы</span><b id="expenses">0 ֏</b></div>
+        <div class="row"><span>Оборот / рабочий капитал</span><b id="capitalTurns">90×</b></div>
+        <div class="row"><span>Остаток лимита всех карт</span><b id="remaining">0 ֏</b></div>
+      </div>
+      <div class="actions"><button id="toggleCards">Показать карты</button><button id="reset">Сбросить</button></div>
+      <div class="cards" id="cardsBreakdown"></div>
+    </section>
+  </div>
+
+  <!-- ВКЛАДКА 2: КАЛЬКУЛЯТОР СДЕЛКИ И МАРЖИ -->
+  <div id="tab-deal" class="tab-content">
+    <header class="top">
+      <div class="eyebrow">DEAL & MARGIN ANALYZER</div>
+      <h1>Калькулятор сделки</h1>
+      <div class="sub">Точный расчёт чистой прибыли, спреда и маржинальности одного P2P-ордера с учётом комиссий.</div>
+    </header>
+
+    <section class="panel">
+      <h2>01 / Параметры входа и выхода</h2>
+      <div class="field">
+        <label>Сумма закупа (AMD)</label>
+        <input id="dAmount" type="number" min="0" step="5000" value="250000">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Курс покупки (AMD)</label>
+          <input id="dBuyRate" type="number" min="0" step="0.05" value="388.00">
+        </div>
+        <div class="field">
+          <label>Курс продажи (AMD)</label>
+          <input id="dSellRate" type="number" min="0" step="0.05" value="392.50">
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>02 / Комиссии и расходы</h2>
+      <div class="grid2">
+        <div class="field">
+          <label>Комиссия покупки (%)</label>
+          <input id="dBuyFee" type="number" min="0" step="0.05" value="0">
+        </div>
+        <div class="field">
+          <label>Комиссия продажи (%)</label>
+          <input id="dSellFee" type="number" min="0" step="0.05" value="0.1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Фикс. расход на круг (AMD) — перевод/сеть</label>
+        <input id="dFixedFee" type="number" min="0" step="50" value="0">
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>03 / Итог сделки</h2>
+      <div class="hero" id="dHero">
+        <div class="caption">Чистая прибыль со сделки</div>
+        <div class="profit" id="dNetProfit">2 647 ֏</div>
+        <div class="stats">
+          <div class="stat"><small>Чистый спред (ROI)</small><strong id="dNetSpread">+1.06%</strong></div>
+          <div class="stat"><small>Маржа (от выручки)</small><strong id="dMargin">1.05%</strong></div>
+          <div class="stat"><small>Куплено USDT</small><strong id="dUsdt">644.33 USDT</strong></div>
+          <div class="stat"><small>Выручка на выходе</small><strong id="dRevenue">252 647 ֏</strong></div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><span>Грязный спред (без комиссий)</span><b id="dGrossSpread">+1.16% (+4.50 ֏)</b></div>
+        <div class="row"><span>Курс безубыточности</span><b id="dBreakeven">388.39 ֏</b></div>
+        <div class="row"><span>Всего удержано комиссий</span><b id="dTotalFees">253 ֏</b></div>
+        <div class="row"><span>Прибыль за 3 таких круга</span><b class="positive" id="dThreeRounds">7 941 ֏</b></div>
+      </div>
+      <div class="actions">
+        <button id="dSwapRates">Поменять курсы ⇄</button>
+        <button id="dReset">Сбросить</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">Важно: это математическая оценка, а не гарантированная прибыль. Фактический результат зависит от доступного ликвидного капитала, исполнения сделок, изменения спреда, комиссий и банковских ограничений.</p>
+  <footer>Локальный калькулятор · значения меняются автоматически</footer>
+</main>
+
+<nav class="tabbar">
+  <button class="tabbtn active" data-tab="tab-turnover">
+    <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    <span>Обороты</span>
+  </button>
+  <button class="tabbtn" data-tab="tab-deal">
+    <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+    <span>Сделка</span>
+  </button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US')+' ֏';
+
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+let daily=3,spread=1,show=false;
+function setPills(id,val){$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('active',Number(b.dataset.v)===Number(val)))}
+function calculate(){
+  const cards=+$('cards').value,limit=Math.max(0,+$('limit').value||0),amount=Math.max(0,+$('amount').value||0),days=+$('days').value,fee=Math.max(0,+$('fee').value||0),capital=Math.max(0,+$('capital').value||0);
+  $('cardsV').textContent=cards;$('daysV').textContent=days;
+  const capacity=cards*limit,planned=amount*daily*days*cards,turnover=Math.min(planned,capacity),perCard=cards?turnover/cards:0;
+  const gross=turnover*spread/100,expenses=turnover*fee/100,profit=gross-expenses;
+  const fullRounds=amount>0?Math.floor(perCard/amount):0;
+  $('profit').textContent=fmt(profit);$('turnover').textContent=fmt(turnover);$('capacity').textContent=fmt(capacity);
+  $('dailyProfit').textContent=fmt(days?profit/days:0);$('roundProfit').textContent=fmt(amount*(spread-fee)/100);
+  $('perCard').textContent=fmt(perCard);$('rounds').textContent=fullRounds.toLocaleString('en-US');
+  $('expenses').textContent=fmt(expenses);$('capitalTurns').textContent=capital?(turnover/capital).toFixed(1)+'×':'—';
+  $('remaining').textContent=fmt(Math.max(0,capacity-turnover));
+  
+  let html='';
+  for(let i=1;i<=cards;i++){
+    html+=`<div class="cardrow"><span>Карта #${i}</span><b>${fmt(perCard)} (${fullRounds} кр.)</b></div>`;
+  }
+  $('cardsBreakdown').innerHTML=html;
+}
+
+['cards','limit','amount','days','fee','capital'].forEach(id=>$(id).addEventListener('input',calculate));
+$('dailyPills').addEventListener('click',e=>{if(e.target.dataset.v){daily=+e.target.dataset.v;setPills('dailyPills',daily);calculate()}});
+$('spreadPills').addEventListener('click',e=>{if(e.target.dataset.v){spread=+e.target.dataset.v;setPills('spreadPills',spread);calculate()}});
+$('toggleCards').addEventListener('click',()=>{
+  show=!show;
+  $('cardsBreakdown').classList.toggle('show',show);
+  $('toggleCards').textContent=show?'Скрыть карты':'Показать карты';
+});
+$('reset').addEventListener('click',()=>{
+  $('cards').value=5;$('limit').value=4500000;$('amount').value=50000;$('days').value=30;$('fee').value=0;$('capital').value=250000;
+  daily=3;spread=1;setPills('dailyPills',daily);setPills('spreadPills',spread);calculate();
+});
+
+function calcDeal(){
+  const amt=Math.max(0,+$('dAmount').value||0);
+  const buyR=Math.max(0.0001,+$('dBuyRate').value||0);
+  const sellR=Math.max(0,+$('dSellRate').value||0);
+  const buyF=Math.max(0,+$('dBuyFee').value||0);
+  const sellF=Math.max(0,+$('dSellFee').value||0);
+  const fixF=Math.max(0,+$('dFixedFee').value||0);
+
+  const rawUsdt=amt/buyR;
+  const netUsdt=rawUsdt*(1 - buyF/100);
+  
+  const grossRev=netUsdt*sellR;
+  const sellFeeAmd=grossRev*(sellF/100);
+  const buyFeeAmd=(rawUsdt - netUsdt)*buyR;
+  const totalFees=buyFeeAmd + sellFeeAmd + fixF;
+  
+  const netRev=grossRev - sellFeeAmd - fixF;
+  const netProfit=netRev - amt;
+  
+  const netSpread=amt>0 ? (netProfit/amt)*100 : 0;
+  const margin=netRev>0 ? (netProfit/netRev)*100 : 0;
+  const grossSpreadPct=buyR>0 ? ((sellR - buyR)/buyR)*100 : 0;
+  const rateDiff=sellR - buyR;
+  
+  const denom=netUsdt*(1 - sellF/100);
+  const breakeven=denom>0 ? (amt + fixF)/denom : 0;
+
+  $('dHero').classList.toggle('loss',netProfit<0);
+  $('dNetProfit').textContent=(netProfit>0?'+':'')+fmt(netProfit);
+  $('dNetSpread').textContent=(netSpread>0?'+':'')+netSpread.toFixed(2)+'%';
+  $('dMargin').textContent=margin.toFixed(2)+'%';
+  $('dUsdt').textContent=netUsdt.toFixed(2)+' USDT';
+  $('dRevenue').textContent=fmt(netRev);
+  
+  $('dGrossSpread').textContent=`${grossSpreadPct>=0?'+':''}${grossSpreadPct.toFixed(2)}% (${rateDiff>=0?'+':''}${rateDiff.toFixed(2)} ֏)`;
+  $('dBreakeven').textContent=breakeven.toFixed(2)+' ֏';
+  $('dTotalFees').textContent=fmt(totalFees);
+  $('dThreeRounds').textContent=(netProfit>0?'+':'')+fmt(netProfit*3);
+}
+
+['dAmount','dBuyRate','dSellRate','dBuyFee','dSellFee','dFixedFee'].forEach(id=>$(id).addEventListener('input',calcDeal));
+$('dSwapRates').addEventListener('click',()=>{
+  const b=$('dBuyRate').value;
+  $('dBuyRate').value=$('dSellRate').value;
+  $('dSellRate').value=b;
+  calcDeal();
+});
+$('dReset').addEventListener('click',()=>{
+  $('dAmount').value=250000;$('dBuyRate').value=388.00;$('dSellRate').value=392.50;$('dBuyFee').value=0;$('dSellFee').value=0.1;$('dFixedFee').value=0;
+  calcDeal();
+});
+
+calculate();
+calcDeal();
+</script>
+</body>
+</html>
