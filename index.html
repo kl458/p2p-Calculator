@@ -30,8 +30,8 @@ footer{text-align:center;color:#74869c;font-size:11px;padding:16px 0 8px}
 
 /* Вкладки и нижнее меню iOS */
 .tab-content{display:none}.tab-content.active{display:block}
-.tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(14,22,36,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 16px calc(8px + env(safe-area-inset-bottom));z-index:100}
-.tabbtn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:4px 14px;cursor:pointer}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(14,22,36,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:100}
+.tabbtn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:4px 2px;flex:1;min-width:0;cursor:pointer}
 .tabbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbtn.active{color:var(--accent)}
 
@@ -89,6 +89,9 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
 .dots{display:flex;justify-content:center;gap:16px;margin-bottom:28px}.dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--muted);transition:.15s}.dots i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.15)}.dots.shake{animation:shake .4s}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pad button{height:68px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:26px;font-weight:600}.pad button:active{background:var(--accent);color:#08231a;transform:scale(.9)}.pad .ghost{visibility:hidden}
 #lCancel{margin-top:22px;background:none;border:0;color:var(--muted);font-size:15px}
+/* Статистика и постоянники */
+.bpos{fill:var(--accent)}.bneg{fill:var(--danger)}.hit{fill:transparent;cursor:pointer}.hit.sel{fill:rgba(128,128,128,.2)}.ax{fill:var(--muted);font-size:10px}
+#stDays svg{display:block;overflow:visible}.stat small+strong+small{margin-top:3px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -218,6 +221,7 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
         <button id="dReset">Сбросить</button>
       </div>
       <div class="field"><label>Карта для журнала</label><select id="dCard"></select></div>
+      <div class="field"><label>Постоянник (необязательно)</label><select id="dPartner"></select></div>
       <label class="chk"><input type="checkbox" id="dTaker"><span>Тейкер / от постоянника: не считать в дневной лимит</span></label>
       <button class="primary" id="dToJournal">Занести в журнал</button>
     </section>
@@ -247,8 +251,11 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
       <div class="rows">
         <div class="row"><span>Тейкер-ордера сегодня (вне лимита)</span><b id="jTk">0</b></div>
         <div class="row"><span>Прибыль за всё время</span><b id="jAll">0 ֏</b></div>
+        <div class="row"><span>Остаток USDT (куплено, не продано)</span><b id="jInv">0 USDT</b></div>
+        <div class="row"><span>Себестоимость остатка</span><b id="jInvCost">—</b></div>
+        <div class="row" id="jShortRow" style="display:none"><span>⚠ Продано USDT без покупки</span><b id="jShort"></b></div>
       </div>
-      <div class="hint">Прибыль = продажи − покупки. Купленное, но ещё не проданное временно уменьшает её.</div>
+      <div class="hint">Прибыль считается по USDT (FIFO): продажа закрывает самые ранние покупки по их курсу. Купленный, но не проданный USDT лежит в остатке и не считается убытком. Записи без курса/USDT считаются по старой схеме.</div>
     </section>
 
     <section class="panel">
@@ -260,11 +267,14 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
         <div class="field"><label>Дата</label><input id="jDate" type="date"></div>
         <div class="field"><label>Карта</label><select id="jCard"></select></div>
       </div>
-      <div class="grid2">
-        <div class="field" id="fBuy"><label>Купил за (AMD)</label><input id="jBuy" type="number" min="0" step="1000"></div>
-        <div class="field" id="fSell"><label>Продал за (AMD)</label><input id="jSell" type="number" min="0" step="1000"></div>
+      <div class="grid2" id="jSides">
+        <div class="field" id="fBuy"><label>Купил за (AMD)</label><input id="jBuy" type="number" inputmode="decimal" min="0" step="1000">
+          <div class="grid2" style="margin-top:8px"><input id="jBuyR" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Курс ֏" aria-label="Курс покупки"><input id="jBuyU" type="number" inputmode="decimal" min="0" step="0.01" placeholder="USDT" aria-label="Куплено USDT"></div></div>
+        <div class="field" id="fSell"><label>Продал за (AMD)</label><input id="jSell" type="number" inputmode="decimal" min="0" step="1000">
+          <div class="grid2" style="margin-top:8px"><input id="jSellR" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Курс ֏" aria-label="Курс продажи"><input id="jSellU" type="number" inputmode="decimal" min="0" step="0.01" placeholder="USDT" aria-label="Продано USDT"></div></div>
       </div>
       <div class="hint" id="jHintP"></div>
+      <div class="field"><label>Постоянник (необязательно)</label><select id="jPartner"></select></div>
       <label class="chk"><input type="checkbox" id="jTaker"><span>Тейкер / от постоянника: не считать в дневной лимит</span></label>
       <button class="primary" id="jAdd">Сохранить</button>
       <button class="smallbtn" id="jCancel" hidden style="width:100%;margin-top:8px;padding:12px">Отмена</button>
@@ -301,6 +311,53 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
     </section>
   </div>
 
+  <!-- ВКЛАДКА 4: СТАТИСТИКА -->
+  <div id="tab-stats" class="tab-content">
+    <header class="top">
+      <div class="eyebrow">ANALYTICS</div>
+      <h1>Статистика</h1>
+      <div class="sub">Прибыль по дням и по картам, лучший день и средний спред. Считается по USDT (FIFO): купил сегодня, продал завтра — «минуса» не будет.</div>
+    </header>
+    <section class="panel">
+      <div class="pills" id="stRange" style="grid-template-columns:repeat(4,1fr)"><button data-r="7">7 дн.</button><button data-r="30" class="active">30 дн.</button><button data-r="per">Период</button><button data-r="all">Всё</button></div>
+      <div class="hero" id="stHero" style="margin-top:14px">
+        <div class="caption" id="stCap"></div>
+        <div class="profit" id="stProfit">0 ֏</div>
+        <div class="stats">
+          <div class="stat"><small>Лучший день</small><strong id="stBest">—</strong><small id="stBestD"></small></div>
+          <div class="stat"><small>Худший день</small><strong id="stWorst">—</strong><small id="stWorstD"></small></div>
+          <div class="stat"><small>Средний спред</small><strong id="stSpread">—</strong></div>
+          <div class="stat"><small>Сделок</small><strong id="stDeals">0</strong></div>
+          <div class="stat"><small>Прибыль / активный день</small><strong id="stPerDay">—</strong></div>
+          <div class="stat"><small>Прибыль / сделка</small><strong id="stPerDeal">—</strong></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel"><h2>Прибыль по дням</h2><div id="stDays"></div><div class="hint" id="stSel">Нажми на столбик, чтобы увидеть день.</div></section>
+    <section class="panel"><h2>Прибыль по картам</h2><div id="stCards"></div><div class="hint">Прибыль относится к карте, на которую пришла продажа.</div></section>
+  </div>
+
+  <!-- ВКЛАДКА 5: ПОСТОЯННИКИ -->
+  <div id="tab-partners" class="tab-content">
+    <header class="top">
+      <div class="eyebrow">COUNTERPARTIES</div>
+      <h1>Постоянники</h1>
+      <div class="sub">Контрагенты, с которыми работаешь регулярно: имя, банк и число сделок. Если выбрать постоянника в журнале, запись автоматически помечается как тейкер (вне дневного лимита).</div>
+    </header>
+    <section class="panel">
+      <h2 id="pTitle">Добавить постоянника</h2>
+      <div class="grid2">
+        <div class="field"><label>Имя</label><input id="pName" type="text" autocomplete="off" placeholder="Например, Арам"></div>
+        <div class="field"><label>Банк</label><input id="pBank" type="text" list="banks" autocomplete="off" placeholder="Банк"></div>
+      </div>
+      <div class="field"><label>Заметка (необязательно)</label><input id="pNote" type="text" autocomplete="off" placeholder="Ник, телефон, условия"></div>
+      <button class="primary" id="pSave">Добавить</button>
+      <button class="smallbtn" id="pCancel" hidden style="width:100%;margin-top:8px;padding:12px">Отмена</button>
+      <datalist id="banks"><option value="Ameriabank"><option value="ACBA Bank"><option value="Ardshinbank"><option value="Inecobank"><option value="Converse Bank"><option value="IDBank"><option value="Evocabank"><option value="Unibank"><option value="Mellat Bank"><option value="Fast Bank"><option value="Armeconombank"></datalist>
+    </section>
+    <section class="panel"><h2>Список <small id="pCount" style="color:var(--muted);font-weight:400;font-size:12px"></small></h2><div id="pList"></div></section>
+  </div>
+
   <p class="note">Важно: это математическая оценка, а не гарантированная прибыль. Фактический результат зависит от доступного ликвидного капитала, исполнения сделок, изменения спреда, комиссий и банковских ограничений.</p>
   <footer>Локальный калькулятор · значения меняются автоматически</footer>
 </main>
@@ -317,6 +374,14 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
   <button class="tabbtn" data-tab="tab-journal">
     <svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>
     <span>Журнал</span>
+  </button>
+  <button class="tabbtn" data-tab="tab-stats">
+    <svg viewBox="0 0 24 24"><line x1="5" y1="20" x2="5" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="19" y1="20" x2="19" y2="9"/></svg>
+    <span>Статистика</span>
+  </button>
+  <button class="tabbtn" data-tab="tab-partners">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>
+    <span>Постоянники</span>
   </button>
 </nav>
 
@@ -394,7 +459,7 @@ function calcDeal(){
   
   const denom=netUsdt*(1 - sellF/100);
   const breakeven=denom>0 ? (amt + fixF)/denom : 0;
-  lastDeal={buy:amt,sell:netRev,buyR,sellR};
+  lastDeal={buy:amt,sell:netRev,buyR,sellR,usdt:+netUsdt.toFixed(2)};
 
   $('dHero').classList.toggle('loss',netProfit<0);
   $('dNetProfit').textContent=(netProfit>0?'+':'')+fmt(netProfit);
@@ -423,7 +488,7 @@ $('dReset').addEventListener('click',()=>{
 
 /* ===== ЖУРНАЛ ===== */
 const LS='p2pj_v1';
-let J=null,lastDeal=null,jMode='pair';
+let J=null,lastDeal=null,jMode='pair',sellUManual=false,stRange='30',stData=[],pEdit=null;
 try{J=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!J||!J.cards)J={cards:[1,2,3,4,5].map(i=>({id:'c'+i,name:'Карта '+i,limit:4500000})),startDay:1};
 const jsave=()=>{try{localStorage.setItem(LS,JSON.stringify(J))}catch(e){}};
@@ -433,6 +498,7 @@ if(J.v!==3){
     J.orders.push({id:p+'b',pair:p,date:d.date,card:d.card,type:'buy',amount:d.amount,taker:false,note:n},{id:p+'s',pair:p,date:d.date,card:d.card,type:'sell',amount:sell,taker:false,note:n})});
   delete J.deals;jsave();
 }
+if(!J.partners)J.partners=[];
 const sum=(a,f)=>a.reduce((s,o)=>s+f(o),0);
 const amt=o=>o.amount,sgn=o=>o.type==='sell'?o.amount:-o.amount;
 const cnt=o=>J.by==='all'||o.type===J.by;
@@ -454,20 +520,26 @@ function jr(){
   const now=new Date(),t=ymd(now),[ps,pe]=period(now),a=ymd(ps),b=ymd(pe);
   const inP=J.orders.filter(o=>o.date>=a&&o.date<b),today=J.orders.filter(o=>o.date===t);
   const mk=today.filter(o=>!o.taker),mb=mk.filter(o=>o.type==='buy').length,ms=mk.length-mb;
-  const mp=sum(inP,sgn),elapsed=diffDays(pdate(t),ps)+1,daysLeft=Math.max(1,diffDays(pe,pdate(t)));
+  const LG=ledger(),tp={};LG.trades.forEach(x=>tp[x.date]=(tp[x.date]||0)+x.profit);
+  const mp=sum(LG.trades.filter(x=>x.date>=a&&x.date<b),x=>x.profit),elapsed=diffDays(pdate(t),ps)+1,daysLeft=Math.max(1,diffDays(pe,pdate(t)));
   $('jHero').classList.toggle('loss',mp<0);
   $('jCaption').textContent=`Продажи − покупки за ${dayLbl(ps)} – ${dayLbl(addDays(pe,-1))} · сброс лимитов через ${daysLeft} дн.`;
   countTo($('jPProfit'),mp);
   $('jBuys').textContent=`${mb} / ${J.maxBuy}`;$('jSells').textContent=`${ms} / ${J.maxSell}`;
   $('jCircles').textContent=`${Math.min(mb,ms)} / ${Math.min(J.maxBuy,J.maxSell)}`;
-  $('jTodayProfit').textContent=sg(sum(today,sgn));
+  $('jTodayProfit').textContent=sg(tp[t]||0);
   $('jPTurn').textContent=fmt(sum(inP.filter(cnt),amt));$('jAvgDay').textContent=fmt(mp/elapsed);
-  $('jTk').textContent=today.length-mk.length;$('jAll').textContent=sg(sum(J.orders,sgn));
+  $('jTk').textContent=today.length-mk.length;$('jAll').textContent=sg(sum(LG.trades,x=>x.profit));
+  $('jInv').textContent=LG.inv.toFixed(2)+' USDT';
+  $('jInvCost').textContent=LG.inv>0.005?`${fmt(LG.invCost)} (ср. ${(LG.invCost/LG.inv).toFixed(2)} ֏)`:'—';
+  $('jShortRow').style.display=LG.short>0.005?'':'none';$('jShort').textContent=LG.short.toFixed(2)+' USDT';
 
   const sel=$('jCard'),v=sel.value;
   sel.innerHTML=J.cards.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
   if(J.cards.some(c=>c.id===v))sel.value=v;
   const d2=$('dCard'),v2=d2.value;d2.innerHTML=sel.innerHTML;if(J.cards.some(c=>c.id===v2))d2.value=v2;
+  const popt='<option value="">Без постоянника</option>'+J.partners.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.bank?' · '+esc(p.bank):''}</option>`).join('');
+  ['jPartner','dPartner'].forEach(id=>{const e=$(id),pv=e.value;e.innerHTML=popt;if(J.partners.some(p=>p.id===pv))e.value=pv});
   if(!$('jDate').value)$('jDate').value=t;
 
   $('jCards').innerHTML=J.cards.map(c=>{
@@ -484,11 +556,12 @@ function jr(){
   const days={};J.orders.forEach(o=>(days[o.date]=days[o.date]||[]).push(o));
   const keys=Object.keys(days).sort().reverse().slice(0,30);
   $('jHist').innerHTML=keys.length?keys.map(k=>{
-    const L=days[k],nb=L.filter(o=>o.type==='buy').length,p=sum(L,sgn);
+    const L=days[k],nb=L.filter(o=>o.type==='buy').length,p=tp[k]||0;
     return `<div class="day"><span>${dayLbl(pdate(k))} · ${nb} пок. / ${L.length-nb} прод.</span><span class="${p<0?'neg':'positive'}">${sg(p)}</span></div>`+
     L.slice().reverse().map(o=>{const c=J.cards.find(x=>x.id===o.card),s=o.type==='sell';
-      return `<div class="deal${flash.includes(String(o.id))?' new':''}" data-edit="${o.id}"><div>${s?'Продажа':'Покупка'}${o.taker?'<em>тейкер</em>':''} · ${c?esc(c.name):'—'}<small>${esc(o.note||'')}</small></div><div><b class="${s?'positive':''}">${s?'+':'−'}${fmt(o.amount)}</b><button class="x" data-del="${o.id}">✕</button></div></div>`}).join('');
+      return `<div class="deal${flash.includes(String(o.id))?' new':''}" data-edit="${o.id}"><div>${s?'Продажа':'Покупка'}${o.taker?'<em>тейкер</em>':''} · ${c?esc(c.name):'—'}<small>${dealInfo(o)}</small></div><div><b class="${s?'positive':''}">${s?'+':'−'}${fmt(o.amount)}</b><button class="x" data-del="${o.id}">✕</button></div></div>`}).join('');
   }).join(''):'<div class="note">Пока нет записей.</div>';
+  stats(LG);pr(LG);
 }
 
 function jset(){
@@ -520,7 +593,7 @@ $('jAcct').addEventListener('change',e=>{J.acct=e.target.value;if(PRE[J.acct])J.
 $('jStart').addEventListener('change',e=>{J.startDay=Math.min(28,Math.max(1,Math.floor(+e.target.value||1)));jsave();jr()});
 $('jBy').addEventListener('change',e=>{J.by=e.target.value;jsave();jr()});
 
-function addOrders(date,card,list,taker,note){
+function addOrders(date,card,list,taker,note,partner){
   if(!date||!card){alert('Укажи дату и карту.');return false}
   const c=J.cards.find(x=>x.id===card);
   if(!taker){
@@ -534,29 +607,68 @@ function addOrders(date,card,list,taker,note){
   const add=sum(list.filter(l=>J.by==='all'||l.type===J.by),amt),u=used(card,pdate(date));
   if(add&&u+add>c.limit&&!confirm(`Лимит «${c.name}» будет превышен: ${fmt(u+add)} из ${fmt(c.limit)}. Записать всё равно?`))return false;
   const pair=list.length>1?String(Date.now()):null;
-  const ids=[];list.forEach((l,i)=>{const id=Date.now()+'-'+i;ids.push(id);J.orders.push({id,pair,date,card,type:l.type,amount:l.amount,taker:!!taker,note:note||''})});
-  J.last=list[0].amount;jsave();flash=ids;jr();flash=[];
+  const ids=[];list.forEach((l,i)=>{const id=Date.now()+'-'+i;ids.push(id);J.orders.push({id,pair,date,card,type:l.type,amount:l.amount,usdt:l.usdt||0,rate:l.rate||0,taker:!!taker,partner:partner||'',note:note||''})});
+  const bl=list.find(l=>l.type==='buy');J.last=list[0].amount;if(bl&&bl.rate>0)J.lastR=bl.rate;jsave();flash=ids;jr();flash=[];
   toast(list.length>1?'✓ Круг записан':list[0].type==='buy'?'▼ Покупка записана':'▲ Продажа записана',list.length>1?'':list[0].type);return true;
+}
+const gv=id=>+$(id).value||0,sv=(id,v)=>{$(id).value=v>0?+(+v).toFixed(2):''};
+function lnk(P,src,fu){
+  const a=gv(P),r=gv(P+'R'),u=gv(P+'U');
+  if(fu){
+    if(src==='R'){if(r>0)$(P).value=Math.round(fu*r)}
+    else if(src==='A'){if(a>0)sv(P+'R',a/fu)}
+    else{if(a>0)sv(P+'R',a/fu);else if(r>0)$(P).value=Math.round(fu*r)}
+    sv(P+'U',(gv(P)>0||gv(P+'R')>0)?fu:0);return;
+  }
+  if(src==='U'){if(r>0&&u>0)$(P).value=Math.round(u*r);else if(a>0&&u>0)sv(P+'R',a/u)}
+  else if(a>0&&r>0)sv(P+'U',a/r);
+  else if(a>0&&u>0&&src==='A'&&!(r>0))sv(P+'R',a/u);
+  else if(!(a>0))sv(P+'U',0);
+}
+function recalc(id){
+  const pair=jMode==='pair',P=id.startsWith('jBuy')?'jBuy':'jSell',src=id.endsWith('R')?'R':id.endsWith('U')?'U':'A';
+  if(id==='jSellU')sellUManual=gv('jSellU')>0;
+  const bu=gv('jBuyU');
+  lnk(P,src,(pair&&P==='jSell'&&!sellUManual&&bu>0)?bu:0);
+  if(pair&&P==='jBuy'&&bu>0&&!sellUManual&&(gv('jSell')>0||gv('jSellR')>0))lnk('jSell','X',bu);
+}
+function resetForm(){
+  $('jBuy').value=J.last||'';$('jBuyR').value=J.lastR||'';$('jBuyU').value='';
+  ['jSell','jSellR','jSellU'].forEach(i=>$(i).value='');sellUManual=false;
+  recalc('jBuy');
 }
 function jUI(){
   $('jMode').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.m===jMode));
   $('fBuy').style.display=jMode==='sell'?'none':'';$('fSell').style.display=jMode==='buy'?'none':'';
-  const b=+$('jBuy').value||0,s=+$('jSell').value||0,p=s-b;
-  $('jHintP').textContent=jMode==='pair'?(b&&s?`Прибыль круга: ${sg(p)} (${(p/b*100).toFixed(2)}%) · запишется 1 покупка + 1 продажа`:'Круг = покупка + продажа на одну карту'):jMode==='buy'?'Отдельная покупка. Продажу запишешь позже (можно на другую карту).':'Отдельная продажа. Покупку можно было записать раньше.';
+  $('jSides').style.gridTemplateColumns=jMode==='pair'?'':'1fr';
+  const b=gv('jBuy'),s=gv('jSell'),bu=gv('jBuyU'),su=gv('jSellU'),p=s-b;
+  $('jSellU').placeholder=jMode==='pair'&&bu?String(bu):'USDT';
+  let h;
+  if(jMode==='pair')h=b&&s?`Прибыль круга: ${sg(p)} (${(p/b*100).toFixed(2)}%)`+(bu?` · ${bu} USDT`:'')+' · запишется 1 покупка + 1 продажа':'Круг = покупка + продажа на одну карту. Укажи курс покупки, USDT посчитается сам.';
+  else if(jMode==='buy')h=bu?`Куплено ${bu} USDT. Прибыль появится, когда продашь: покупка не считается убытком.`:'Укажи курс или USDT, иначе покупка посчитается как минус (старая схема).';
+  else h=su?`Продано ${su} USDT. Прибыль считается против самых ранних покупок (FIFO).`:'Укажи курс или USDT, чтобы прибыль считалась по USDT.';
+  $('jHintP').textContent=h;
 }
-$('jMode').addEventListener('click',e=>{if(e.target.dataset.m&&!editId){jMode=e.target.dataset.m;jUI()}});
-['jBuy','jSell'].forEach(id=>$(id).addEventListener('input',jUI));
+$('jMode').addEventListener('click',e=>{if(e.target.dataset.m&&!editId){jMode=e.target.dataset.m;sellUManual=false;recalc('jBuy');jUI()}});
+['jBuy','jBuyR','jBuyU','jSell','jSellR','jSellU'].forEach(id=>$(id).addEventListener('input',()=>{recalc(id);jUI()}));
+$('jPartner').addEventListener('change',()=>{if($('jPartner').value)$('jTaker').checked=true});
+$('dPartner').addEventListener('change',()=>{if($('dPartner').value)$('dTaker').checked=true});
 $('jAdd').addEventListener('click',()=>{
   if(editId){saveEdit();return}
-  const b=+$('jBuy').value,s=+$('jSell').value,list=[];
-  if(jMode!=='sell'){if(!(b>0)){alert('Укажи, за сколько купил.');return}list.push({type:'buy',amount:b})}
-  if(jMode!=='buy'){if(!(s>0)){alert('Укажи, за сколько продал.');return}list.push({type:'sell',amount:s})}
-  if(addOrders($('jDate').value,$('jCard').value,list,$('jTaker').checked)){$('jSell').value='';$('jTaker').checked=false;jUI()}
+  const sd=P=>({amount:gv(P),rate:gv(P+'R'),usdt:gv(P+'U')});
+  const b=sd('jBuy'),s=sd('jSell'),list=[];
+  if(jMode==='pair'){const u=b.usdt||s.usdt;if(u>0)[b,s].forEach(x=>{if(!(x.usdt>0)&&x.amount>0){x.usdt=u;x.rate=+(x.amount/u).toFixed(2)}})}
+  if(jMode!=='sell'){if(!(b.amount>0)){alert('Укажи, за сколько купил.');return}list.push(Object.assign({type:'buy'},b))}
+  if(jMode!=='buy'){if(!(s.amount>0)){alert('Укажи, за сколько продал.');return}list.push(Object.assign({type:'sell'},s))}
+  if(addOrders($('jDate').value,$('jCard').value,list,$('jTaker').checked,'',$('jPartner').value)){
+    ['jSell','jSellR','jSellU'].forEach(i=>$(i).value='');sellUManual=false;$('jTaker').checked=false;$('jPartner').value='';jUI();
+  }
 });
 $('dToJournal').addEventListener('click',()=>{
   const L=lastDeal,btn=$('dToJournal');
   if(!L||!(L.buy>0))return;
-  if(addOrders(ymd(new Date()),$('dCard').value,[{type:'buy',amount:Math.round(L.buy)},{type:'sell',amount:Math.round(L.sell)}],$('dTaker').checked,`${+L.buyR.toFixed(2)}→${+L.sellR.toFixed(2)}`)){
+  if(addOrders(ymd(new Date()),$('dCard').value,[{type:'buy',amount:Math.round(L.buy),usdt:L.usdt,rate:+L.buyR.toFixed(2)},{type:'sell',amount:Math.round(L.sell),usdt:L.usdt,rate:+L.sellR.toFixed(2)}],$('dTaker').checked,`${+L.buyR.toFixed(2)}→${+L.sellR.toFixed(2)}`,$('dPartner').value)){
+    $('dPartner').value='';$('dTaker').checked=false;
     btn.textContent='✓ Записано в журнал';setTimeout(()=>btn.textContent='Занести в журнал',1800);
   }
 });
@@ -566,8 +678,8 @@ $('jHist').addEventListener('click',e=>{
   if(!confirm(o.pair?'Удалить круг (покупку и продажу)?':'Удалить запись?'))return;
   J.orders=J.orders.filter(x=>o.pair?x.pair!==o.pair:x!==o);jsave();jr();
 });
-$('jBuy').value=J.last;
-document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='tab-journal'){$('jDate').value=ymd(new Date());jr()}}));
+resetForm();
+document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='tab-journal'){$('jDate').value=ymd(new Date());jr()}if(b.dataset.tab==='tab-stats')stats();if(b.dataset.tab==='tab-partners')pr()}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)jr()});
 $('jExp').addEventListener('click',async()=>{
   const txt=JSON.stringify(J);
@@ -575,7 +687,7 @@ $('jExp').addEventListener('click',async()=>{
 });
 $('jImp').addEventListener('click',()=>{
   const txt=prompt('Вставь скопированные данные:');if(!txt)return;
-  try{const d=JSON.parse(txt);if(!d.cards||!d.orders)throw 0;if(!confirm('Заменить текущие данные журнала?'))return;J=d;jsave();jset();jr();alert('Данные восстановлены.')}catch(e){alert('Не удалось прочитать данные.')}
+  try{const d=JSON.parse(txt);if(!d.cards||!d.orders)throw 0;if(!confirm('Заменить текущие данные журнала?'))return;J=d;if(!J.partners)J.partners=[];jsave();jset();jr();alert('Данные восстановлены.')}catch(e){alert('Не удалось прочитать данные.')}
 });
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -584,16 +696,19 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 function startEdit(id){
   const o=J.orders.find(x=>String(x.id)===id);if(!o)return;
   editId=o.id;jMode=o.type;$('jDate').value=o.date;$('jCard').value=o.card;$('jTaker').checked=!!o.taker;
-  $(o.type==='buy'?'jBuy':'jSell').value=o.amount;
+  const P=o.type==='buy'?'jBuy':'jSell';['jBuy','jBuyR','jBuyU','jSell','jSellR','jSellU'].forEach(i=>$(i).value='');
+  $(P).value=o.amount;$(P+'R').value=o.rate||'';$(P+'U').value=o.usdt||'';$('jPartner').value=o.partner||'';
   $('jAdd').textContent='Сохранить изменения';$('jCancel').hidden=false;jUI();
   $('jMode').scrollIntoView({behavior:'smooth',block:'center'});
 }
-function endEdit(){editId=null;$('jAdd').textContent='Сохранить';$('jCancel').hidden=true;$('jTaker').checked=false;$('jSell').value='';$('jBuy').value=J.last;jUI()}
+function endEdit(){editId=null;$('jAdd').textContent='Сохранить';$('jCancel').hidden=true;$('jTaker').checked=false;$('jPartner').value='';resetForm();jUI()}
 function saveEdit(){
   const o=J.orders.find(x=>x.id===editId);if(!o)return endEdit();
-  const v=+$(o.type==='buy'?'jBuy':'jSell').value;
+  const P=o.type==='buy'?'jBuy':'jSell',v=gv(P),r=gv(P+'R'),u=gv(P+'U');
   if(!(v>0)){alert('Укажи сумму.');return}
   o.date=$('jDate').value||o.date;o.card=$('jCard').value;o.amount=v;o.taker=$('jTaker').checked;
+  o.usdt=u;o.rate=r||(u?+(v/u).toFixed(2):0);o.partner=$('jPartner').value;
+  if(o.pair){const q=J.orders.find(x=>x!==o&&x.pair===o.pair);if(q&&u>0&&!(q.usdt>0)){q.usdt=u;q.rate=+(q.amount/u).toFixed(2)}}
   jsave();endEdit();flash=[String(o.id)];jr();flash=[];toast('✓ Изменения сохранены');
 }
 $('jCancel').addEventListener('click',endEdit);
@@ -601,10 +716,132 @@ $('jCancel').addEventListener('click',endEdit);
 /* ===== CSV ===== */
 $('jCsv').addEventListener('click',async()=>{
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
-  const rows=['date,type,card,amount_amd,taker,note'].concat(J.orders.slice().sort((a,b)=>a.date<b.date?-1:1).map(o=>{const c=J.cards.find(x=>x.id===o.card);return [o.date,o.type,q(c?c.name:''),o.amount,o.taker?1:0,q(o.note||'')].join(',')}));
+  const rows=['date,type,card,amount_amd,usdt,rate,taker,partner,note'].concat(J.orders.slice().sort((a,b)=>a.date<b.date?-1:1).map(o=>{const c=J.cards.find(x=>x.id===o.card);return [o.date,o.type,q(c?c.name:''),o.amount,o.usdt||'',o.rate||'',o.taker?1:0,q(partnerName(o.partner)),q(o.note||'')].join(',')}));
   const f=new File(['\ufeff'+rows.join('\n')],'p2p-journal.csv',{type:'text/csv'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='p2p-journal.csv';document.body.appendChild(a);a.click();a.remove();
+});
+
+/* ===== USDT-учёт (FIFO) ===== */
+function ledger(){
+  const ord=J.orders.map((o,i)=>[o,i]).sort((a,b)=>a[0].date<b[0].date?-1:a[0].date>b[0].date?1:a[1]-b[1]).map(x=>x[0]);
+  const trades=[],lots=[],pend=[],eps=1e-9,legacy=ord.filter(o=>!(o.usdt>0)),pairs={},done=new Set();
+  legacy.forEach(o=>{if(o.pair)(pairs[o.pair]=pairs[o.pair]||[]).push(o)});
+  legacy.forEach(o=>{
+    const g=o.pair&&pairs[o.pair],b=g&&g.find(x=>x.type==='buy'),s=g&&g.find(x=>x.type==='sell');
+    if(b&&s){if(!done.has(o.pair)){done.add(o.pair);trades.push({date:s.date,card:s.card,partner:s.partner||b.partner||'',profit:s.amount-b.amount,cost:b.amount})}}
+    else trades.push({date:o.date,card:o.card,partner:o.partner||'',profit:sgn(o),cost:0});
+  });
+  ord.filter(o=>o.usdt>0).forEach(o=>{
+    if(o.type==='buy'){
+      let q=o.usdt;const cost=o.amount/o.usdt;
+      while(q>eps&&pend.length){const p=pend[0],t=Math.min(q,p.q);p.tr.profit+=t*(p.price-cost);p.tr.cost+=t*cost;p.q-=t;q-=t;if(p.q<=eps)pend.shift()}
+      if(q>eps)lots.push({q,cost});
+    }else{
+      const price=o.amount/o.usdt,tr={date:o.date,card:o.card,partner:o.partner||'',profit:0,cost:0};trades.push(tr);
+      let q=o.usdt;
+      while(q>eps&&lots.length){const l=lots[0],t=Math.min(q,l.q);tr.profit+=t*(price-l.cost);tr.cost+=t*l.cost;l.q-=t;q-=t;if(l.q<=eps)lots.shift()}
+      if(q>eps)pend.push({tr,q,price});
+    }
+  });
+  return{trades,inv:sum(lots,l=>l.q),invCost:sum(lots,l=>l.q*l.cost),short:sum(pend,p=>p.q)};
+}
+function partnerName(id){const p=id&&J.partners.find(x=>x.id===id);return p?p.name:''}
+function dealInfo(o){
+  const a=[];if(o.usdt>0)a.push(`${+o.usdt} USDT`+(o.rate>0?` @ ${+o.rate}`:''));
+  const pn=partnerName(o.partner);if(pn)a.push('👤 '+esc(pn));if(o.note)a.push(esc(o.note));return a.join(' · ');
+}
+
+/* ===== Статистика ===== */
+function dayChart(days){
+  const W=340,H=170,top=16,bot=20,n=days.length;
+  const mx=Math.max(0,...days.map(d=>d.p)),mn=Math.min(0,...days.map(d=>d.p)),rg=(mx-mn)||1;
+  const y=v=>top+(mx-v)/rg*(H-top-bot),z=y(0),w=W/n,bw=Math.min(28,Math.max(1.5,w*.68));
+  let h=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Прибыль по дням"><line x1="0" x2="${W}" y1="${z.toFixed(1)}" y2="${z.toFixed(1)}" stroke="var(--line)"/>`;
+  days.forEach((d,i)=>{if(!d.n)return;const hh=Math.max(1.5,Math.abs(y(d.p)-z));
+    h+=`<rect x="${(i*w+(w-bw)/2).toFixed(1)}" y="${(d.p>=0?z-hh:z).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="1.5" class="${d.p>=0?'bpos':'bneg'}"/>`});
+  days.forEach((d,i)=>h+=`<rect class="hit" data-k="${d.k}" x="${(i*w).toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${H}"/>`);
+  h+=`<text class="ax" x="0" y="${H-5}">${dayLbl(pdate(days[0].k))}</text><text class="ax" x="${W}" y="${H-5}" text-anchor="end">${n>1?dayLbl(pdate(days[n-1].k)):''}</text>`;
+  if(mx>0)h+=`<text class="ax" x="0" y="10">макс ${sg(mx)}</text>`;
+  if(mn<0)h+=`<text class="ax" x="${W}" y="10" text-anchor="end">мин ${sg(mn)}</text>`;
+  return h+'</svg>';
+}
+function stats(LG){
+  LG=LG||ledger();
+  const now=new Date(),to=ymd(now);let from,cap='';
+  if(stRange==='all')from=LG.trades.reduce((m,x)=>x.date<m?x.date:m,to);
+  else if(stRange==='per')from=ymd(period(now)[0]);
+  else from=ymd(addDays(now,-(+stRange-1)));
+  if(from>to)from=to;
+  if(diffDays(pdate(to),pdate(from))>119){from=ymd(addDays(pdate(to),-119));cap=' · последние 120 дн.'}
+  const T=LG.trades.filter(x=>x.date>=from&&x.date<=to),days=[];
+  for(let d=pdate(from);ymd(d)<=to;d=addDays(d,1))days.push({k:ymd(d),p:0,n:0});
+  const idx={};days.forEach(d=>idx[d.k]=d);T.forEach(x=>{const d=idx[x.date];if(d){d.p+=x.profit;d.n++}});
+  stData=days;
+  const total=sum(T,x=>x.profit),act=days.filter(d=>d.n>0);
+  const best=act.reduce((m,d)=>!m||d.p>m.p?d:m,null),worst=act.reduce((m,d)=>!m||d.p<m.p?d:m,null);
+  const sc=T.filter(x=>x.cost>0),sCost=sum(sc,x=>x.cost),spread=sCost>0?sum(sc,x=>x.profit)/sCost*100:null;
+  $('stHero').classList.toggle('loss',total<0);
+  $('stCap').textContent=`${dayLbl(pdate(from))} – ${dayLbl(pdate(to))}${cap}`;
+  $('stProfit').textContent=sg(total);
+  $('stBest').textContent=best?sg(best.p):'—';$('stBestD').textContent=best?dayLbl(pdate(best.k)):'';
+  $('stWorst').textContent=worst?sg(worst.p):'—';$('stWorstD').textContent=worst?dayLbl(pdate(worst.k)):'';
+  $('stSpread').textContent=spread==null?'—':(spread>0?'+':'')+spread.toFixed(2)+'%';
+  $('stDeals').textContent=T.length;
+  $('stPerDay').textContent=act.length?sg(total/act.length):'—';
+  $('stPerDeal').textContent=T.length?sg(total/T.length):'—';
+  $('stDays').innerHTML=dayChart(days);
+  $('stSel').textContent=T.length?'Нажми на столбик, чтобы увидеть день.':'В выбранном периоде сделок пока нет.';
+  const cr=J.cards.map(c=>{const t=T.filter(x=>x.card===c.id),k=t.filter(x=>x.cost>0),kc=sum(k,x=>x.cost);
+    return{c,p:sum(t,x=>x.profit),n:t.length,sp:kc>0?sum(k,x=>x.profit)/kc*100:null}}).sort((a,b)=>b.p-a.p);
+  const mxa=Math.max(1,...cr.map(r=>Math.abs(r.p)));
+  $('stCards').innerHTML=cr.map(r=>`<div class="jcard"><div class="jh"><b>${esc(r.c.name)}</b><span class="${r.p<0?'neg':'positive'}">${sg(r.p)}</span></div><div class="bar"><i class="${r.p<0?'full':''}" style="width:${(Math.abs(r.p)/mxa*100).toFixed(1)}%"></i></div><div class="jinfo">Сделок: <b>${r.n}</b>${r.sp!=null?` · ср. спред <b>${r.sp.toFixed(2)}%</b>`:''}</div></div>`).join('');
+}
+$('stRange').addEventListener('click',e=>{const r=e.target.dataset.r;if(!r)return;stRange=r;$('stRange').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.r===r));stats()});
+$('stDays').addEventListener('click',e=>{
+  const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const d=stData.find(x=>x.k===k);if(!d)return;
+  $('stDays').querySelectorAll('.hit').forEach(r=>r.classList.toggle('sel',r===e.target));
+  $('stSel').textContent=`${dayLbl(pdate(k))}: ${d.n?sg(d.p)+' · сделок: '+d.n:'сделок не было'}`;
+});
+
+/* ===== Постоянники ===== */
+function pr(LG){
+  LG=LG||ledger();
+  const rows=J.partners.map(p=>{
+    const os=J.orders.filter(o=>o.partner===p.id);
+    const g={};os.forEach(o=>{const k=o.pair||o.id;g[k]=Math.max(g[k]||0,o.amount)});
+    return{p,deals:Object.keys(g).length,turn:sum(Object.values(g),v=>v),last:os.reduce((m,o)=>o.date>m?o.date:m,''),profit:sum(LG.trades.filter(t=>t.partner===p.id),t=>t.profit)};
+  }).sort((a,b)=>b.deals-a.deals||a.p.name.localeCompare(b.p.name));
+  $('pCount').textContent=rows.length?'· '+rows.length:'';
+  $('pList').innerHTML=rows.length?rows.map(r=>`<div class="jcard"><div class="jh"><b>${esc(r.p.name)}</b><span>${esc(r.p.bank||'банк не указан')}</span></div><div class="jinfo" style="margin-top:8px">Сделок: <b>${r.deals}</b> · объём <b>${fmt(r.turn)}</b>${r.deals?` · прибыль <b class="${r.profit<0?'neg':''}">${sg(r.profit)}</b>`:''}${r.last?`<br>Последняя: <b>${dayLbl(pdate(r.last))}</b>`:''}${r.p.note?`<br>${esc(r.p.note)}`:''}</div><div class="actions"><button data-pdeal="${esc(r.p.id)}">Записать сделку</button><button data-pedit="${esc(r.p.id)}">Изменить</button><button data-pdel="${esc(r.p.id)}" style="flex:0 0 48px" aria-label="Удалить">✕</button></div></div>`).join(''):'<div class="note">Пока никого. Добавь людей, с которыми работаешь регулярно.</div>';
+}
+function pEndEdit(){pEdit=null;['pName','pBank','pNote'].forEach(i=>$(i).value='');$('pTitle').textContent='Добавить постоянника';$('pSave').textContent='Добавить';$('pCancel').hidden=true}
+$('pSave').addEventListener('click',()=>{
+  const name=$('pName').value.trim(),bank=$('pBank').value.trim(),note=$('pNote').value.trim();
+  if(!name){alert('Укажи имя.');return}
+  const was=pEdit;
+  if(was){const p=J.partners.find(x=>x.id===was);if(p){p.name=name;p.bank=bank;p.note=note}}
+  else J.partners.push({id:'p'+Date.now(),name,bank,note});
+  jsave();pEndEdit();jr();toast(was?'✓ Изменения сохранены':'✓ Постоянник добавлен');
+});
+$('pCancel').addEventListener('click',pEndEdit);
+$('pList').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pdeal){
+    document.querySelector('[data-tab="tab-journal"]').click();
+    $('jPartner').value=d.pdeal;$('jTaker').checked=true;
+    setTimeout(()=>$('jMode').scrollIntoView({behavior:'smooth',block:'center'}),150);
+  }else if(d.pedit){
+    const p=J.partners.find(x=>x.id===d.pedit);if(!p)return;
+    pEdit=p.id;$('pName').value=p.name;$('pBank').value=p.bank||'';$('pNote').value=p.note||'';
+    $('pTitle').textContent='Изменить постоянника';$('pSave').textContent='Сохранить';$('pCancel').hidden=false;
+    $('pTitle').scrollIntoView({behavior:'smooth',block:'center'});
+  }else if(d.pdel){
+    const p=J.partners.find(x=>x.id===d.pdel);if(!p)return;
+    if(!confirm(`Удалить «${p.name}»? Записи в журнале останутся, но потеряют привязку.`))return;
+    J.partners=J.partners.filter(x=>x.id!==p.id);J.orders.forEach(o=>{if(o.partner===p.id)o.partner=''});
+    if(pEdit===p.id)pEndEdit();jsave();jr();
+  }
 });
 
 /* ===== тема и PIN ===== */
