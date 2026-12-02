@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <title>P2P Calculator</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('p2p_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#141f30;--panel2:#1b293d;--line:#29384d;--text:#f4f7fb;--muted:#9aabc0;--accent:#75e0ae;--blue:#8db7ff;--danger:#ff8585}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -49,9 +50,53 @@ footer{text-align:center;color:#74869c;font-size:11px;padding:16px 0 8px}
 .chk{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:13px;color:var(--muted)}.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}.deal em{font-style:normal;font-size:10px;background:#2b3b52;color:var(--blue);border-radius:6px;padding:1px 6px;margin-left:6px}
 .deal .x{background:none;border:0;color:var(--muted);font-size:17px;padding:4px 8px}.neg{color:var(--danger)}
 details summary{font-weight:700;font-size:15px;cursor:pointer}.srow{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin:10px 0}.srow input{padding:10px!important;font-size:15px!important;min-height:42px!important}
+
+/* Светлая тема */
+[data-theme=light]{color-scheme:light;--bg:#eef2f7;--panel:#fff;--panel2:#eef2f8;--line:#d3dce8;--text:#0f1a2b;--muted:#566880;--accent:#0f9d6a;--blue:#2f6fd6;--danger:#d64545}
+[data-theme=light] body{background:linear-gradient(160deg,#f4f7fb,#dfe7f1 60%)}
+[data-theme=light] .panel{background:rgba(255,255,255,.96)}
+[data-theme=light] .hero{background:linear-gradient(135deg,#dff5ea,#e3edf9);border-color:#a9d9c1}
+[data-theme=light] .hero.loss{background:linear-gradient(135deg,#fbe4e7,#e3edf9);border-color:#e3a5ad}
+[data-theme=light] .hero .caption,[data-theme=light] .stat small{color:#4d6178}
+[data-theme=light] .profit{color:#0d8a5b}[data-theme=light] .hero.loss .profit{color:#c23a3a}
+[data-theme=light] .stat{background:rgba(255,255,255,.7)}
+[data-theme=light] .tabbar{background:rgba(255,255,255,.93)}
+[data-theme=light] .pills button.active{background:#d5f3e5;border-color:#5cba91;color:#0b6b47}
+[data-theme=light] .primary{color:#fff}
+[data-theme=light] .row,[data-theme=light] .deal{border-color:rgba(0,0,0,.08)}
+[data-theme=light] .bar{background:rgba(0,0,0,.09)}[data-theme=light] .deal em{background:#e1ebfa}
+[data-theme=light] .positive{color:#0d8a5b}
+/* Анимации */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes grow{from{width:0}}
+@keyframes flash{from{background:rgba(117,224,174,.38)}}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.tab-content.active .panel,.tab-content.active .top{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
+.tab-content.active .panel:nth-of-type(2){animation-delay:.06s}.tab-content.active .panel:nth-of-type(3){animation-delay:.12s}.tab-content.active .panel:nth-of-type(4){animation-delay:.18s}
+button{transition:transform .12s,background .2s}button:active{transform:scale(.96)}
+.bar i{animation:grow .8s cubic-bezier(.2,.8,.2,1)}
+.deal{cursor:pointer;border-radius:8px}.deal.new{animation:flash 1.4s ease-out}
+.fab{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:14px;display:flex;gap:8px;z-index:90}
+.fab button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:17px}
+.top h1{padding-right:92px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-weight:700;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:.35s cubic-bezier(.2,.8,.2,1);z-index:500;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.sell{border-color:var(--accent)}#toast.buy{border-color:var(--blue)}
+/* PIN */
+#lock{position:fixed;inset:0;z-index:1000;background:linear-gradient(160deg,#101d30,#080e19 60%);display:flex;align-items:center;justify-content:center;transition:opacity .35s,transform .35s}
+[data-theme=light] #lock{background:linear-gradient(160deg,#f4f7fb,#dfe7f1)}
+#lock[hidden]{display:none}#lock.out{opacity:0;transform:scale(1.08);pointer-events:none}
+.lbox{text-align:center;width:min(300px,86vw)}.lt{font-size:18px;font-weight:700;margin-bottom:22px}
+.dots{display:flex;justify-content:center;gap:16px;margin-bottom:28px}.dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--muted);transition:.15s}.dots i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.15)}.dots.shake{animation:shake .4s}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pad button{height:68px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:26px;font-weight:600}.pad button:active{background:var(--accent);color:#08231a;transform:scale(.9)}.pad .ghost{visibility:hidden}
+#lCancel{margin-top:22px;background:none;border:0;color:var(--muted);font-size:15px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="lock" hidden><div class="lbox"><div class="lt" id="lTitle">Введите PIN</div><div class="dots" id="lDots"><i></i><i></i><i></i><i></i></div><div class="pad" id="lPad"></div><button id="lCancel" hidden>Отмена</button></div></div>
+<script>try{if(localStorage.getItem('p2p_pin'))document.getElementById('lock').hidden=false}catch(e){}</script>
+<div class="fab"><button id="lkBtn" hidden aria-label="Lock">🔒</button><button id="thBtn" aria-label="Theme">☀</button></div>
+<div id="toast"></div>
 
 <main>
   <!-- ВКЛАДКА 1: ОБОРОТЫ И КАРТЫ -->
@@ -222,10 +267,11 @@ details summary{font-weight:700;font-size:15px;cursor:pointer}.srow{display:grid
       <div class="hint" id="jHintP"></div>
       <label class="chk"><input type="checkbox" id="jTaker"><span>Тейкер / от постоянника: не считать в дневной лимит</span></label>
       <button class="primary" id="jAdd">Сохранить</button>
+      <button class="smallbtn" id="jCancel" hidden style="width:100%;margin-top:8px;padding:12px">Отмена</button>
     </section>
 
     <section class="panel"><h2>Лимиты карт</h2><div id="jCards"></div></section>
-    <section class="panel"><h2>История</h2><div id="jHist"></div></section>
+    <section class="panel"><h2>История <small style="color:var(--muted);font-weight:400;font-size:12px">· нажми на запись, чтобы изменить</small></h2><div id="jHist"></div></section>
 
     <section class="panel">
       <details>
@@ -247,6 +293,10 @@ details summary{font-weight:700;font-size:15px;cursor:pointer}.srow{display:grid
         <h2 style="margin-top:18px">Резервная копия</h2>
         <div class="actions"><button id="jExp">Скопировать данные</button><button id="jImp">Восстановить</button></div>
         <div class="hint">«Скопировать» кладёт все записи в буфер обмена: вставь их в Заметки. «Восстановить» просит вставить такой текст обратно.</div>
+        <div class="actions"><button id="jCsv">Экспорт в CSV (Excel)</button></div>
+        <h2 style="margin-top:18px">PIN-код</h2>
+        <div class="actions"><button id="pSet">Включить PIN</button><button id="pChg" hidden>Сменить</button><button id="pOff" hidden>Отключить</button></div>
+        <div class="hint">PIN спрашивается при открытии и после 30 секунд в фоне. Это защита от чужих глаз, данные не шифруются. Забыли PIN — только переустановка приложения (данные сотрутся), поэтому делайте копию.</div>
       </details>
     </section>
   </div>
@@ -395,6 +445,9 @@ const diffDays=(a,b)=>Math.round((a-b)/864e5);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sg=n=>(n>0?'+':'')+fmt(n);
 function period(d){let m=d.getMonth();if(d.getDate()<J.startDay)m--;return[new Date(d.getFullYear(),m,J.startDay),new Date(d.getFullYear(),m+1,J.startDay)]}
+let flash=[],editId=null,pv=0,raf=0,tt=0;
+function toast(m,c){const e=$('toast');e.textContent=m;e.className='show '+(c||'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2000)}
+function countTo(el,to){cancelAnimationFrame(raf);const from=pv;pv=to;const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/600);el.textContent=sg(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)raf=requestAnimationFrame(f)})(t0)}
 const used=(id,date)=>{const[s,e]=period(date),a=ymd(s),b=ymd(e);return sum(J.orders.filter(o=>o.card===id&&o.date>=a&&o.date<b&&cnt(o)),amt)};
 
 function jr(){
@@ -404,7 +457,7 @@ function jr(){
   const mp=sum(inP,sgn),elapsed=diffDays(pdate(t),ps)+1,daysLeft=Math.max(1,diffDays(pe,pdate(t)));
   $('jHero').classList.toggle('loss',mp<0);
   $('jCaption').textContent=`Продажи − покупки за ${dayLbl(ps)} – ${dayLbl(addDays(pe,-1))} · сброс лимитов через ${daysLeft} дн.`;
-  $('jPProfit').textContent=sg(mp);
+  countTo($('jPProfit'),mp);
   $('jBuys').textContent=`${mb} / ${J.maxBuy}`;$('jSells').textContent=`${ms} / ${J.maxSell}`;
   $('jCircles').textContent=`${Math.min(mb,ms)} / ${Math.min(J.maxBuy,J.maxSell)}`;
   $('jTodayProfit').textContent=sg(sum(today,sgn));
@@ -434,7 +487,7 @@ function jr(){
     const L=days[k],nb=L.filter(o=>o.type==='buy').length,p=sum(L,sgn);
     return `<div class="day"><span>${dayLbl(pdate(k))} · ${nb} пок. / ${L.length-nb} прод.</span><span class="${p<0?'neg':'positive'}">${sg(p)}</span></div>`+
     L.slice().reverse().map(o=>{const c=J.cards.find(x=>x.id===o.card),s=o.type==='sell';
-      return `<div class="deal"><div>${s?'Продажа':'Покупка'}${o.taker?'<em>тейкер</em>':''} · ${c?esc(c.name):'—'}<small>${esc(o.note||'')}</small></div><div><b class="${s?'positive':''}">${s?'+':'−'}${fmt(o.amount)}</b><button class="x" data-del="${o.id}">✕</button></div></div>`}).join('');
+      return `<div class="deal${flash.includes(String(o.id))?' new':''}" data-edit="${o.id}"><div>${s?'Продажа':'Покупка'}${o.taker?'<em>тейкер</em>':''} · ${c?esc(c.name):'—'}<small>${esc(o.note||'')}</small></div><div><b class="${s?'positive':''}">${s?'+':'−'}${fmt(o.amount)}</b><button class="x" data-del="${o.id}">✕</button></div></div>`}).join('');
   }).join(''):'<div class="note">Пока нет записей.</div>';
 }
 
@@ -481,8 +534,9 @@ function addOrders(date,card,list,taker,note){
   const add=sum(list.filter(l=>J.by==='all'||l.type===J.by),amt),u=used(card,pdate(date));
   if(add&&u+add>c.limit&&!confirm(`Лимит «${c.name}» будет превышен: ${fmt(u+add)} из ${fmt(c.limit)}. Записать всё равно?`))return false;
   const pair=list.length>1?String(Date.now()):null;
-  list.forEach((l,i)=>J.orders.push({id:Date.now()+'-'+i,pair,date,card,type:l.type,amount:l.amount,taker:!!taker,note:note||''}));
-  J.last=list[0].amount;jsave();jr();return true;
+  const ids=[];list.forEach((l,i)=>{const id=Date.now()+'-'+i;ids.push(id);J.orders.push({id,pair,date,card,type:l.type,amount:l.amount,taker:!!taker,note:note||''})});
+  J.last=list[0].amount;jsave();flash=ids;jr();flash=[];
+  toast(list.length>1?'✓ Круг записан':list[0].type==='buy'?'▼ Покупка записана':'▲ Продажа записана',list.length>1?'':list[0].type);return true;
 }
 function jUI(){
   $('jMode').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.m===jMode));
@@ -490,9 +544,10 @@ function jUI(){
   const b=+$('jBuy').value||0,s=+$('jSell').value||0,p=s-b;
   $('jHintP').textContent=jMode==='pair'?(b&&s?`Прибыль круга: ${sg(p)} (${(p/b*100).toFixed(2)}%) · запишется 1 покупка + 1 продажа`:'Круг = покупка + продажа на одну карту'):jMode==='buy'?'Отдельная покупка. Продажу запишешь позже (можно на другую карту).':'Отдельная продажа. Покупку можно было записать раньше.';
 }
-$('jMode').addEventListener('click',e=>{if(e.target.dataset.m){jMode=e.target.dataset.m;jUI()}});
+$('jMode').addEventListener('click',e=>{if(e.target.dataset.m&&!editId){jMode=e.target.dataset.m;jUI()}});
 ['jBuy','jSell'].forEach(id=>$(id).addEventListener('input',jUI));
 $('jAdd').addEventListener('click',()=>{
+  if(editId){saveEdit();return}
   const b=+$('jBuy').value,s=+$('jSell').value,list=[];
   if(jMode!=='sell'){if(!(b>0)){alert('Укажи, за сколько купил.');return}list.push({type:'buy',amount:b})}
   if(jMode!=='buy'){if(!(s>0)){alert('Укажи, за сколько продал.');return}list.push({type:'sell',amount:s})}
@@ -506,7 +561,7 @@ $('dToJournal').addEventListener('click',()=>{
   }
 });
 $('jHist').addEventListener('click',e=>{
-  const id=e.target.dataset.del;if(!id)return;
+  const id=e.target.dataset.del;if(!id){const r=e.target.closest('[data-edit]');if(r)startEdit(r.dataset.edit);return}
   const o=J.orders.find(x=>String(x.id)===id);if(!o)return;
   if(!confirm(o.pair?'Удалить круг (покупку и продажу)?':'Удалить запись?'))return;
   J.orders=J.orders.filter(x=>o.pair?x.pair!==o.pair:x!==o);jsave();jr();
@@ -524,6 +579,69 @@ $('jImp').addEventListener('click',()=>{
 });
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ===== редактирование ===== */
+function startEdit(id){
+  const o=J.orders.find(x=>String(x.id)===id);if(!o)return;
+  editId=o.id;jMode=o.type;$('jDate').value=o.date;$('jCard').value=o.card;$('jTaker').checked=!!o.taker;
+  $(o.type==='buy'?'jBuy':'jSell').value=o.amount;
+  $('jAdd').textContent='Сохранить изменения';$('jCancel').hidden=false;jUI();
+  $('jMode').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function endEdit(){editId=null;$('jAdd').textContent='Сохранить';$('jCancel').hidden=true;$('jTaker').checked=false;$('jSell').value='';$('jBuy').value=J.last;jUI()}
+function saveEdit(){
+  const o=J.orders.find(x=>x.id===editId);if(!o)return endEdit();
+  const v=+$(o.type==='buy'?'jBuy':'jSell').value;
+  if(!(v>0)){alert('Укажи сумму.');return}
+  o.date=$('jDate').value||o.date;o.card=$('jCard').value;o.amount=v;o.taker=$('jTaker').checked;
+  jsave();endEdit();flash=[String(o.id)];jr();flash=[];toast('✓ Изменения сохранены');
+}
+$('jCancel').addEventListener('click',endEdit);
+
+/* ===== CSV ===== */
+$('jCsv').addEventListener('click',async()=>{
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const rows=['date,type,card,amount_amd,taker,note'].concat(J.orders.slice().sort((a,b)=>a.date<b.date?-1:1).map(o=>{const c=J.cards.find(x=>x.id===o.card);return [o.date,o.type,q(c?c.name:''),o.amount,o.taker?1:0,q(o.note||'')].join(',')}));
+  const f=new File(['\ufeff'+rows.join('\n')],'p2p-journal.csv',{type:'text/csv'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='p2p-journal.csv';document.body.appendChild(a);a.click();a.remove();
+});
+
+/* ===== тема и PIN ===== */
+const PK='p2p_pin';let lMode='unlock',lBuf='',lTmp='',hiddenAt=0;
+function applyTheme(t){document.documentElement.dataset.theme=t;$('thBtn').textContent=t==='light'?'☾':'☀'}
+$('thBtn').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('p2p_theme',t)}catch(e){}applyTheme(t)});
+applyTheme(document.documentElement.dataset.theme||'dark');
+const hashPin=async p=>{const b=new TextEncoder().encode('p2p:'+p);if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}return btoa('p2p:'+p)};
+const lDots=()=>$('lDots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<lBuf.length));
+function lockShow(mode,title){lMode=mode;lBuf='';lTmp='';$('lTitle').textContent=title;$('lCancel').hidden=mode==='unlock';const l=$('lock');l.classList.remove('out');l.hidden=false;lDots()}
+function lockHide(){const l=$('lock');l.classList.add('out');setTimeout(()=>{l.hidden=true;l.classList.remove('out')},350)}
+function wrong(msg){const d=$('lDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');lBuf='';if(msg)$('lTitle').textContent=msg;setTimeout(lDots,400)}
+function pinUI(){const has=!!localStorage.getItem(PK);$('pSet').hidden=has;$('pChg').hidden=!has;$('pOff').hidden=!has;$('lkBtn').hidden=!has}
+async function lPress(k){
+  if(k==='del'){lBuf=lBuf.slice(0,-1);lDots();return}
+  if(lBuf.length>=4)return;lBuf+=k;lDots();if(lBuf.length<4)return;
+  const h=await hashPin(lBuf),cur=localStorage.getItem(PK);
+  if(lMode==='set1'){lTmp=lBuf;lBuf='';lMode='set2';$('lTitle').textContent='Повторите PIN';lDots()}
+  else if(lMode==='set2'){if(lBuf===lTmp){localStorage.setItem(PK,h);lockHide();toast('✓ PIN установлен');pinUI()}else{lMode='set1';wrong('PIN не совпал. Придумайте заново')}}
+  else if(h===cur){
+    if(lMode==='unlock')lockHide();
+    else if(lMode==='off'){localStorage.removeItem(PK);lockHide();toast('PIN отключён');pinUI()}
+    else{lBuf='';lMode='set1';$('lTitle').textContent='Новый PIN';lDots()}
+  }else wrong('Неверный PIN');
+}
+$('lPad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<button class="ghost" disabled></button>':`<button data-k="${k==='⌫'?'del':k}">${k}</button>`).join('');
+$('lPad').addEventListener('click',e=>{const k=e.target.dataset.k;if(k)lPress(k)});
+$('lCancel').addEventListener('click',lockHide);
+$('pSet').addEventListener('click',()=>lockShow('set1','Придумайте PIN'));
+$('pChg').addEventListener('click',()=>lockShow('chg','Введите текущий PIN'));
+$('pOff').addEventListener('click',()=>lockShow('off','Введите PIN для отключения'));
+$('lkBtn').addEventListener('click',()=>lockShow('unlock','Введите PIN'));
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(localStorage.getItem(PK)&&hiddenAt&&Date.now()-hiddenAt>30000&&$('lock').hidden)lockShow('unlock','Введите PIN');
+});
+pinUI();
 jset();jr();jUI();
 
 calculate();
