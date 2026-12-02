@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="P2P Calc">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <title>P2P Calculator</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#141f30;--panel2:#1b293d;--line:#29384d;--text:#f4f7fb;--muted:#9aabc0;--accent:#75e0ae;--blue:#8db7ff;--danger:#ff8585}
@@ -29,11 +30,25 @@ footer{text-align:center;color:#74869c;font-size:11px;padding:16px 0 8px}
 /* Вкладки и нижнее меню iOS */
 .tab-content{display:none}.tab-content.active{display:block}
 .tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(14,22,36,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 16px calc(8px + env(safe-area-inset-bottom));z-index:100}
-.tabbtn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:4px 20px;cursor:pointer}
+.tabbtn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:4px 14px;cursor:pointer}
 .tabbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbtn.active{color:var(--accent)}
 
 @media(max-width:370px){.pills{grid-template-columns:repeat(3,1fr)}.profit{font-size:28px}.grid2{grid-template-columns:1fr}}
+/* Журнал */
+.panel select,.panel input[type=date],.panel input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--text);font-size:17px;outline:none;-webkit-appearance:none;appearance:none;min-height:50px;font-family:inherit}
+.panel select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat}
+.primary{width:100%;margin-top:8px;padding:14px;border-radius:12px;border:0;background:var(--accent);color:#08231a;font-weight:800;font-size:16px}
+.hint{font-size:11px;color:var(--muted);margin-top:6px}
+.jcard{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}
+.jh{display:flex;justify-content:space-between;gap:8px;font-size:14px}.jh span{color:var(--muted);font-size:12px;text-align:right}
+.bar{height:8px;background:rgba(255,255,255,.08);border-radius:6px;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:6px}.bar i.warn{background:#f2c46d}.bar i.full{background:var(--danger)}
+.jinfo{font-size:12px;color:var(--muted);line-height:1.5}.jinfo b{color:var(--text)}
+.day{font-size:12px;color:var(--blue);font-weight:800;margin:14px 0 4px;display:flex;justify-content:space-between}
+.deal{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}.deal small{display:block;color:var(--muted);font-size:11px}
+.chk{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:13px;color:var(--muted)}.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}.deal em{font-style:normal;font-size:10px;background:#2b3b52;color:var(--blue);border-radius:6px;padding:1px 6px;margin-left:6px}
+.deal .x{background:none;border:0;color:var(--muted);font-size:17px;padding:4px 8px}.neg{color:var(--danger)}
+details summary{font-weight:700;font-size:15px;cursor:pointer}.srow{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin:10px 0}.srow input{padding:10px!important;font-size:15px!important;min-height:42px!important}
 </style>
 </head>
 <body>
@@ -55,8 +70,8 @@ footer{text-align:center;color:#74869c;font-size:11px;padding:16px 0 8px}
 
     <section class="panel">
       <h2>02 / Оборотные круги</h2>
-      <div class="field"><label>Сумма одного круга на одну карту (AMD)</label><input id="amount" type="number" min="0" step="1000" value="50000"></div>
-      <div class="field"><label>Кругов в день на одну карту</label><div class="pills" id="dailyPills"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3" class="active">3</button></div></div>
+      <div class="field"><label>Сумма одного круга (AMD)</label><input id="amount" type="number" min="0" step="1000" value="250000"></div>
+      <div class="field"><label>Кругов в день на все карты вместе</label><div class="pills" id="dailyPills"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3" class="active">3</button></div></div>
       <div class="field"><label>Рабочих дней в месяц <b class="value" id="daysV">30</b></label><input id="days" type="range" min="1" max="31" value="30"></div>
     </section>
 
@@ -81,7 +96,7 @@ footer{text-align:center;color:#74869c;font-size:11px;padding:16px 0 8px}
       </div>
       <div class="rows">
         <div class="row"><span>Оборот на одну карту</span><b id="perCard">4 500 000 ֏</b></div>
-        <div class="row"><span>Кругов на карту за месяц</span><b id="rounds">90</b></div>
+        <div class="row"><span>Кругов на карту за месяц (в среднем)</span><b id="rounds">90</b></div>
         <div class="row"><span>Общие расходы</span><b id="expenses">0 ֏</b></div>
         <div class="row"><span>Оборот / рабочий капитал</span><b id="capitalTurns">90×</b></div>
         <div class="row"><span>Остаток лимита всех карт</span><b id="remaining">0 ֏</b></div>
@@ -157,6 +172,82 @@ footer{text-align:center;color:#74869c;font-size:11px;padding:16px 0 8px}
         <button id="dSwapRates">Поменять курсы ⇄</button>
         <button id="dReset">Сбросить</button>
       </div>
+      <div class="field"><label>Карта для журнала</label><select id="dCard"></select></div>
+      <label class="chk"><input type="checkbox" id="dTaker"><span>Тейкер / от постоянника: не считать в дневной лимит</span></label>
+      <button class="primary" id="dToJournal">Занести в журнал</button>
+    </section>
+  </div>
+
+  <!-- ВКЛАДКА 3: ЛИЧНЫЙ ЖУРНАЛ -->
+  <div id="tab-journal" class="tab-content">
+    <header class="top">
+      <div class="eyebrow">PERSONAL LEDGER</div>
+      <h1>Журнал</h1>
+      <div class="sub">Записывай покупки и продажи отдельными ордерами или сразу кругом. Данные хранятся на этом устройстве.</div>
+    </header>
+
+    <section class="panel">
+      <div class="hero" id="jHero">
+        <div class="caption" id="jCaption"></div>
+        <div class="profit" id="jPProfit">0 ֏</div>
+        <div class="stats">
+          <div class="stat"><small>Покупок сегодня</small><strong id="jBuys">0</strong></div>
+          <div class="stat"><small>Продаж сегодня</small><strong id="jSells">0</strong></div>
+          <div class="stat"><small>Кругов сегодня</small><strong id="jCircles">0</strong></div>
+          <div class="stat"><small>Прибыль сегодня</small><strong id="jTodayProfit">0 ֏</strong></div>
+          <div class="stat"><small>Оборот за период</small><strong id="jPTurn">0 ֏</strong></div>
+          <div class="stat"><small>Прибыль / день</small><strong id="jAvgDay">0 ֏</strong></div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><span>Тейкер-ордера сегодня (вне лимита)</span><b id="jTk">0</b></div>
+        <div class="row"><span>Прибыль за всё время</span><b id="jAll">0 ֏</b></div>
+      </div>
+      <div class="hint">Прибыль = продажи − покупки. Купленное, но ещё не проданное временно уменьшает её.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Записать</h2>
+      <div class="pills" id="jMode" style="grid-template-columns:repeat(3,1fr)">
+        <button data-m="pair" class="active">Круг</button><button data-m="buy">Покупка</button><button data-m="sell">Продажа</button>
+      </div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="field"><label>Дата</label><input id="jDate" type="date"></div>
+        <div class="field"><label>Карта</label><select id="jCard"></select></div>
+      </div>
+      <div class="grid2">
+        <div class="field" id="fBuy"><label>Купил за (AMD)</label><input id="jBuy" type="number" min="0" step="1000"></div>
+        <div class="field" id="fSell"><label>Продал за (AMD)</label><input id="jSell" type="number" min="0" step="1000"></div>
+      </div>
+      <div class="hint" id="jHintP"></div>
+      <label class="chk"><input type="checkbox" id="jTaker"><span>Тейкер / от постоянника: не считать в дневной лимит</span></label>
+      <button class="primary" id="jAdd">Сохранить</button>
+    </section>
+
+    <section class="panel"><h2>Лимиты карт</h2><div id="jCards"></div></section>
+    <section class="panel"><h2>История</h2><div id="jHist"></div></section>
+
+    <section class="panel">
+      <details>
+        <summary>Настройки</summary>
+        <div class="field"><label>Тип аккаунта (лимит ордеров в день)</label>
+          <select id="jAcct"><option value="reg">Обычный мейкер: 3 + 3</option><option value="ver">Проверенный мерчант: 4 + 4</option><option value="blk">Блочный: 8 + 8</option><option value="custom">Свой лимит</option></select></div>
+        <div class="grid2">
+          <div class="field"><label>Покупок в день</label><input id="jMaxBuy" type="number" min="1" max="50"></div>
+          <div class="field"><label>Продаж в день</label><input id="jMaxSell" type="number" min="1" max="50"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>День сброса лимита карт</label><input id="jStart" type="number" min="1" max="28"></div>
+          <div class="field"><label>Оборот карты</label><select id="jBy"><option value="buy">Покупки</option><option value="sell">Продажи</option><option value="all">Покупки + продажи</option></select></div>
+        </div>
+        <div class="hint">Сброс: 1 = календарный месяц. «Оборот карты» — что банк считает в месячный лимит.</div>
+        <h2 style="margin-top:18px">Карты</h2>
+        <div id="jSet"></div>
+        <div class="actions"><button id="jAddCard">+ Добавить карту</button></div>
+        <h2 style="margin-top:18px">Резервная копия</h2>
+        <div class="actions"><button id="jExp">Скопировать данные</button><button id="jImp">Восстановить</button></div>
+        <div class="hint">«Скопировать» кладёт все записи в буфер обмена: вставь их в Заметки. «Восстановить» просит вставить такой текст обратно.</div>
+      </details>
     </section>
   </div>
 
@@ -172,6 +263,10 @@ footer{text-align:center;color:#74869c;font-size:11px;padding:16px 0 8px}
   <button class="tabbtn" data-tab="tab-deal">
     <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
     <span>Сделка</span>
+  </button>
+  <button class="tabbtn" data-tab="tab-journal">
+    <svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>
+    <span>Журнал</span>
   </button>
 </nav>
 
@@ -194,9 +289,9 @@ function setPills(id,val){$(id).querySelectorAll('button').forEach(b=>b.classLis
 function calculate(){
   const cards=+$('cards').value,limit=Math.max(0,+$('limit').value||0),amount=Math.max(0,+$('amount').value||0),days=+$('days').value,fee=Math.max(0,+$('fee').value||0),capital=Math.max(0,+$('capital').value||0);
   $('cardsV').textContent=cards;$('daysV').textContent=days;
-  const capacity=cards*limit,planned=amount*daily*days*cards,turnover=Math.min(planned,capacity),perCard=cards?turnover/cards:0;
+  const capacity=cards*limit,planned=amount*daily*days,turnover=Math.min(planned,capacity),perCard=cards?turnover/cards:0;
   const gross=turnover*spread/100,expenses=turnover*fee/100,profit=gross-expenses;
-  const fullRounds=amount>0?Math.floor(perCard/amount):0;
+  const fullRounds=amount>0&&cards?+(turnover/amount/cards).toFixed(1):0;
   $('profit').textContent=fmt(profit);$('turnover').textContent=fmt(turnover);$('capacity').textContent=fmt(capacity);
   $('dailyProfit').textContent=fmt(days?profit/days:0);$('roundProfit').textContent=fmt(amount*(spread-fee)/100);
   $('perCard').textContent=fmt(perCard);$('rounds').textContent=fullRounds.toLocaleString('en-US');
@@ -219,7 +314,7 @@ $('toggleCards').addEventListener('click',()=>{
   $('toggleCards').textContent=show?'Скрыть карты':'Показать карты';
 });
 $('reset').addEventListener('click',()=>{
-  $('cards').value=5;$('limit').value=4500000;$('amount').value=50000;$('days').value=30;$('fee').value=0;$('capital').value=250000;
+  $('cards').value=5;$('limit').value=4500000;$('amount').value=250000;$('days').value=30;$('fee').value=0;$('capital').value=250000;
   daily=3;spread=1;setPills('dailyPills',daily);setPills('spreadPills',spread);calculate();
 });
 
@@ -249,6 +344,7 @@ function calcDeal(){
   
   const denom=netUsdt*(1 - sellF/100);
   const breakeven=denom>0 ? (amt + fixF)/denom : 0;
+  lastDeal={buy:amt,sell:netRev,buyR,sellR};
 
   $('dHero').classList.toggle('loss',netProfit<0);
   $('dNetProfit').textContent=(netProfit>0?'+':'')+fmt(netProfit);
@@ -274,6 +370,161 @@ $('dReset').addEventListener('click',()=>{
   $('dAmount').value=250000;$('dBuyRate').value=388.00;$('dSellRate').value=392.50;$('dBuyFee').value=0;$('dSellFee').value=0.1;$('dFixedFee').value=0;
   calcDeal();
 });
+
+/* ===== ЖУРНАЛ ===== */
+const LS='p2pj_v1';
+let J=null,lastDeal=null,jMode='pair';
+try{J=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!J||!J.cards)J={cards:[1,2,3,4,5].map(i=>({id:'c'+i,name:'Карта '+i,limit:4500000})),startDay:1};
+const jsave=()=>{try{localStorage.setItem(LS,JSON.stringify(J))}catch(e){}};
+if(J.v!==3){
+  J.v=3;J.orders=J.orders||[];J.acct='reg';J.maxBuy=3;J.maxSell=3;J.by='buy';J.last=J.lastAmount||250000;
+  (J.deals||[]).forEach(d=>{const p=String(d.id),n=d.note||'',sell=d.sell!=null?d.sell:d.amount+d.profit;
+    J.orders.push({id:p+'b',pair:p,date:d.date,card:d.card,type:'buy',amount:d.amount,taker:false,note:n},{id:p+'s',pair:p,date:d.date,card:d.card,type:'sell',amount:sell,taker:false,note:n})});
+  delete J.deals;jsave();
+}
+const sum=(a,f)=>a.reduce((s,o)=>s+f(o),0);
+const amt=o=>o.amount,sgn=o=>o.type==='sell'?o.amount:-o.amount;
+const cnt=o=>J.by==='all'||o.type===J.by;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pdate=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dayLbl=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const diffDays=(a,b)=>Math.round((a-b)/864e5);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sg=n=>(n>0?'+':'')+fmt(n);
+function period(d){let m=d.getMonth();if(d.getDate()<J.startDay)m--;return[new Date(d.getFullYear(),m,J.startDay),new Date(d.getFullYear(),m+1,J.startDay)]}
+const used=(id,date)=>{const[s,e]=period(date),a=ymd(s),b=ymd(e);return sum(J.orders.filter(o=>o.card===id&&o.date>=a&&o.date<b&&cnt(o)),amt)};
+
+function jr(){
+  const now=new Date(),t=ymd(now),[ps,pe]=period(now),a=ymd(ps),b=ymd(pe);
+  const inP=J.orders.filter(o=>o.date>=a&&o.date<b),today=J.orders.filter(o=>o.date===t);
+  const mk=today.filter(o=>!o.taker),mb=mk.filter(o=>o.type==='buy').length,ms=mk.length-mb;
+  const mp=sum(inP,sgn),elapsed=diffDays(pdate(t),ps)+1,daysLeft=Math.max(1,diffDays(pe,pdate(t)));
+  $('jHero').classList.toggle('loss',mp<0);
+  $('jCaption').textContent=`Продажи − покупки за ${dayLbl(ps)} – ${dayLbl(addDays(pe,-1))} · сброс лимитов через ${daysLeft} дн.`;
+  $('jPProfit').textContent=sg(mp);
+  $('jBuys').textContent=`${mb} / ${J.maxBuy}`;$('jSells').textContent=`${ms} / ${J.maxSell}`;
+  $('jCircles').textContent=`${Math.min(mb,ms)} / ${Math.min(J.maxBuy,J.maxSell)}`;
+  $('jTodayProfit').textContent=sg(sum(today,sgn));
+  $('jPTurn').textContent=fmt(sum(inP.filter(cnt),amt));$('jAvgDay').textContent=fmt(mp/elapsed);
+  $('jTk').textContent=today.length-mk.length;$('jAll').textContent=sg(sum(J.orders,sgn));
+
+  const sel=$('jCard'),v=sel.value;
+  sel.innerHTML=J.cards.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  if(J.cards.some(c=>c.id===v))sel.value=v;
+  const d2=$('dCard'),v2=d2.value;d2.innerHTML=sel.innerHTML;if(J.cards.some(c=>c.id===v2))d2.value=v2;
+  if(!$('jDate').value)$('jDate').value=t;
+
+  $('jCards').innerHTML=J.cards.map(c=>{
+    const cd=inP.filter(o=>o.card===c.id&&cnt(o)),u=sum(cd,amt),left=c.limit-u;
+    const pct=c.limit?Math.min(100,u/c.limit*100):0,avg=u/elapsed,avgO=cd.length?u/cd.length:0;
+    let info;
+    if(left<=0)info=`Лимит исчерпан · сброс ${dayLbl(pe)} (через ${daysLeft} дн.)`;
+    else if(avg>0){const end=addDays(pdate(t),Math.ceil(left/avg));info=end>=pe?`При таком темпе хватит до сброса (${dayLbl(pe)})`:`При таком темпе лимит закончится ≈ <b>${dayLbl(end)}</b>`}
+    else info='В этом периоде записей пока нет';
+    const extra=left>0?`<br>Чтобы хватило до сброса: до <b>${fmt(left/daysLeft)}</b> в день`+(avgO?` · ещё ≈ <b>${Math.floor(left/avgO)}</b> ордеров по ${fmt(avgO)}`:''):'';
+    return `<div class="jcard"><div class="jh"><b>${esc(c.name)}</b><span>${fmt(u)} / ${fmt(c.limit)}</span></div><div class="bar"><i class="${pct>=100?'full':pct>=80?'warn':''}" style="width:${pct}%"></i></div><div class="jinfo">Осталось <b>${fmt(Math.max(0,left))}</b> · ордеров: ${cd.length}<br>${info}${extra}</div></div>`;
+  }).join('');
+
+  const days={};J.orders.forEach(o=>(days[o.date]=days[o.date]||[]).push(o));
+  const keys=Object.keys(days).sort().reverse().slice(0,30);
+  $('jHist').innerHTML=keys.length?keys.map(k=>{
+    const L=days[k],nb=L.filter(o=>o.type==='buy').length,p=sum(L,sgn);
+    return `<div class="day"><span>${dayLbl(pdate(k))} · ${nb} пок. / ${L.length-nb} прод.</span><span class="${p<0?'neg':'positive'}">${sg(p)}</span></div>`+
+    L.slice().reverse().map(o=>{const c=J.cards.find(x=>x.id===o.card),s=o.type==='sell';
+      return `<div class="deal"><div>${s?'Продажа':'Покупка'}${o.taker?'<em>тейкер</em>':''} · ${c?esc(c.name):'—'}<small>${esc(o.note||'')}</small></div><div><b class="${s?'positive':''}">${s?'+':'−'}${fmt(o.amount)}</b><button class="x" data-del="${o.id}">✕</button></div></div>`}).join('');
+  }).join(''):'<div class="note">Пока нет записей.</div>';
+}
+
+function jset(){
+  $('jSet').innerHTML=J.cards.map(c=>`<div class="srow"><input type="text" data-n="${c.id}" value="${esc(c.name)}"><input type="number" data-l="${c.id}" value="${c.limit}" step="50000"><button class="smallbtn" data-rm="${c.id}">✕</button></div>`).join('');
+  $('jAcct').value=J.acct;$('jMaxBuy').value=J.maxBuy;$('jMaxSell').value=J.maxSell;$('jStart').value=J.startDay;$('jBy').value=J.by;
+}
+$('jSet').addEventListener('change',e=>{
+  const d=e.target.dataset,c=J.cards.find(x=>x.id===(d.n||d.l));if(!c)return;
+  if(d.n)c.name=e.target.value.trim()||c.name;
+  if(d.l)c.limit=Math.max(0,+e.target.value||0);
+  jsave();jr();
+});
+$('jSet').addEventListener('click',e=>{
+  const id=e.target.dataset.rm;if(!id)return;
+  if(J.orders.some(o=>o.card===id)){alert('У этой карты есть записи в истории, удалить её нельзя.');return}
+  if(J.cards.length<2)return;
+  J.cards=J.cards.filter(c=>c.id!==id);jsave();jset();jr();
+});
+$('jAddCard').addEventListener('click',()=>{
+  J.cards.push({id:'c'+Date.now(),name:'Карта '+(J.cards.length+1),limit:J.cards.length?J.cards[J.cards.length-1].limit:4500000});
+  jsave();jset();jr();
+});
+const PRE={reg:3,ver:4,blk:8};
+$('jAcct').addEventListener('change',e=>{J.acct=e.target.value;if(PRE[J.acct])J.maxBuy=J.maxSell=PRE[J.acct];jsave();jset();jr()});
+['jMaxBuy','jMaxSell'].forEach(id=>$(id).addEventListener('change',()=>{
+  J.maxBuy=Math.min(50,Math.max(1,Math.floor(+$('jMaxBuy').value||3)));J.maxSell=Math.min(50,Math.max(1,Math.floor(+$('jMaxSell').value||3)));
+  J.acct='custom';jsave();jset();jr();
+}));
+$('jStart').addEventListener('change',e=>{J.startDay=Math.min(28,Math.max(1,Math.floor(+e.target.value||1)));jsave();jr()});
+$('jBy').addEventListener('change',e=>{J.by=e.target.value;jsave();jr()});
+
+function addOrders(date,card,list,taker,note){
+  if(!date||!card){alert('Укажи дату и карту.');return false}
+  const c=J.cards.find(x=>x.id===card);
+  if(!taker){
+    const day=J.orders.filter(o=>o.date===date&&!o.taker);
+    for(const ty of['buy','sell']){
+      const n=list.filter(l=>l.type===ty).length;if(!n)continue;
+      const have=day.filter(o=>o.type===ty).length,mx=ty==='buy'?J.maxBuy:J.maxSell;
+      if(have+n>mx&&!confirm(`Лимит ${ty==='buy'?'покупок':'продаж'} за ${dayLbl(pdate(date))}: будет ${have+n} из ${mx}. Записать всё равно? (Для сделок с постоянником отметь «тейкер».)`))return false;
+    }
+  }
+  const add=sum(list.filter(l=>J.by==='all'||l.type===J.by),amt),u=used(card,pdate(date));
+  if(add&&u+add>c.limit&&!confirm(`Лимит «${c.name}» будет превышен: ${fmt(u+add)} из ${fmt(c.limit)}. Записать всё равно?`))return false;
+  const pair=list.length>1?String(Date.now()):null;
+  list.forEach((l,i)=>J.orders.push({id:Date.now()+'-'+i,pair,date,card,type:l.type,amount:l.amount,taker:!!taker,note:note||''}));
+  J.last=list[0].amount;jsave();jr();return true;
+}
+function jUI(){
+  $('jMode').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.m===jMode));
+  $('fBuy').style.display=jMode==='sell'?'none':'';$('fSell').style.display=jMode==='buy'?'none':'';
+  const b=+$('jBuy').value||0,s=+$('jSell').value||0,p=s-b;
+  $('jHintP').textContent=jMode==='pair'?(b&&s?`Прибыль круга: ${sg(p)} (${(p/b*100).toFixed(2)}%) · запишется 1 покупка + 1 продажа`:'Круг = покупка + продажа на одну карту'):jMode==='buy'?'Отдельная покупка. Продажу запишешь позже (можно на другую карту).':'Отдельная продажа. Покупку можно было записать раньше.';
+}
+$('jMode').addEventListener('click',e=>{if(e.target.dataset.m){jMode=e.target.dataset.m;jUI()}});
+['jBuy','jSell'].forEach(id=>$(id).addEventListener('input',jUI));
+$('jAdd').addEventListener('click',()=>{
+  const b=+$('jBuy').value,s=+$('jSell').value,list=[];
+  if(jMode!=='sell'){if(!(b>0)){alert('Укажи, за сколько купил.');return}list.push({type:'buy',amount:b})}
+  if(jMode!=='buy'){if(!(s>0)){alert('Укажи, за сколько продал.');return}list.push({type:'sell',amount:s})}
+  if(addOrders($('jDate').value,$('jCard').value,list,$('jTaker').checked)){$('jSell').value='';$('jTaker').checked=false;jUI()}
+});
+$('dToJournal').addEventListener('click',()=>{
+  const L=lastDeal,btn=$('dToJournal');
+  if(!L||!(L.buy>0))return;
+  if(addOrders(ymd(new Date()),$('dCard').value,[{type:'buy',amount:Math.round(L.buy)},{type:'sell',amount:Math.round(L.sell)}],$('dTaker').checked,`${+L.buyR.toFixed(2)}→${+L.sellR.toFixed(2)}`)){
+    btn.textContent='✓ Записано в журнал';setTimeout(()=>btn.textContent='Занести в журнал',1800);
+  }
+});
+$('jHist').addEventListener('click',e=>{
+  const id=e.target.dataset.del;if(!id)return;
+  const o=J.orders.find(x=>String(x.id)===id);if(!o)return;
+  if(!confirm(o.pair?'Удалить круг (покупку и продажу)?':'Удалить запись?'))return;
+  J.orders=J.orders.filter(x=>o.pair?x.pair!==o.pair:x!==o);jsave();jr();
+});
+$('jBuy').value=J.last;
+document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='tab-journal'){$('jDate').value=ymd(new Date());jr()}}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)jr()});
+$('jExp').addEventListener('click',async()=>{
+  const txt=JSON.stringify(J);
+  try{await navigator.clipboard.writeText(txt);alert('Данные скопированы. Вставь их в Заметки.')}catch(e){prompt('Скопируй этот текст:',txt)}
+});
+$('jImp').addEventListener('click',()=>{
+  const txt=prompt('Вставь скопированные данные:');if(!txt)return;
+  try{const d=JSON.parse(txt);if(!d.cards||!d.orders)throw 0;if(!confirm('Заменить текущие данные журнала?'))return;J=d;jsave();jset();jr();alert('Данные восстановлены.')}catch(e){alert('Не удалось прочитать данные.')}
+});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+jset();jr();jUI();
 
 calculate();
 calcDeal();
