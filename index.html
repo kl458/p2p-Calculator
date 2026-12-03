@@ -91,11 +91,11 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 <body>
 
 <div class="fab"><button id="settingsBtn" aria-label="Settings">⚙</button><button id="thBtn" aria-label="Theme">☀</button></div>
-<div id="toast"></div><dialog id="appSettings" style="width:min(360px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px"><h2 style="margin-top:0">Настройки</h2><div class="field"><label>Язык приложения</label><div class="pills" style="grid-template-columns:repeat(3,1fr)" id="langPills"><button data-lang="ru">RU</button><button data-lang="hy">ՀԱՅ</button><button data-lang="en">EN</button></div></div><div class="row"><span>Версия</span><b>Beta 0.3</b></div><form method="dialog" class="actions"><button>OK</button></form></dialog>
+<div id="toast"></div><dialog id="appSettings" style="max-height:85dvh;overflow:auto;width:min(360px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px"><h2 style="margin-top:0">Настройки</h2><div class="field"><label>Язык приложения</label><div class="pills" style="grid-template-columns:repeat(3,1fr)" id="langPills"><button data-lang="ru">RU</button><button data-lang="hy">ՀԱՅ</button><button data-lang="en">EN</button></div></div><div class="row"><span>Версия</span><b>Beta 0.4</b></div><section><h3>Резервное копирование</h3><div class="row"><span>Автокопии на устройстве</span><b id="backupStatus">—</b></div><div class="actions"><button id="exportBackup" type="button">Скачать копию</button></div><div class="actions"><button id="importBackup" type="button">Восстановить из файла</button></div><div class="actions"><button id="prevBackup" type="button">Восстановить предыдущую автокопию</button></div><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">Копии остаются на устройстве. Для защиты от удаления приложения скачайте файл отдельно.</p></section><form method="dialog" class="actions"><button>OK</button></form></dialog>
 
 <main>
   <!-- ВКЛАДКА 1: ОБОРОТЫ И КАРТЫ -->
-  <div id="tab-turnover" class="tab-content active">
+  <div id="tab-home" class="tab-content active"><header class="top"><div class="eyebrow">DASHBOARD</div><h1>Главная</h1></header><section class="panel"><div class="hero"><div class="caption">Общая оценка капитала</div><div class="profit" id="homeCapital">—</div><div class="stats"><div class="stat"><small>Прибыль сегодня</small><strong id="homeToday">—</strong></div><div class="stat"><small>Прибыль за календарный месяц</small><strong id="homeMonth">—</strong></div></div></div><p class="note">Ручная оценка, не банковский баланс. Обновляйте остатки после сделок.</p></section><section class="panel"><h2>Рабочий капитал</h2><div class="field"><label>Остаток AMD на счетах и наличными</label><input id="capAmd" type="number" min="0" step="any" placeholder="0"></div><div class="grid2"><div class="field"><label>USDT в наличии</label><input id="capUsdt" type="number" min="0" step="any" placeholder="0"></div><div class="field"><label>Оценочный курс USDT (AMD)</label><input id="capRate" type="number" min="0" step="any" placeholder="0"></div></div><button class="primary" id="capSave">Сохранить капитал</button></section><section class="panel"><h2>Доступные лимиты карт</h2><div class="profit" id="homeLimits">—</div><div id="homeCards"></div></section></div><div id="tab-turnover" class="tab-content">
     <header class="top">
       <div class="eyebrow">PERSONAL FINANCE TOOL</div>
       <h1>P2P Calculator</h1>
@@ -323,7 +323,7 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
       </div>
     </section>
     <section class="panel"><h2>Прибыль по дням</h2><div id="stDays"></div><div class="hint" id="stSel">Нажми на столбик, чтобы увидеть день.</div></section>
-    <section class="panel"><h2>Прибыль по картам</h2><div id="stCards"></div><div class="hint">Прибыль относится к карте, на которую пришла продажа.</div></section>
+    <section class="panel"><h2>Накопленная прибыль</h2><div id="cumChart"></div><div class="stats"><div class="stat"><small>Оборот покупок</small><strong id="aBuy"></strong></div><div class="stat"><small>Оборот продаж</small><strong id="aSell"></strong></div><div class="stat"><small>Прибыльные продажи</small><strong id="aWin"></strong></div><div class="stat"><small>Убыточные продажи</small><strong id="aLoss"></strong></div></div></section><section class="panel"><h2>Прибыль по картам</h2><div id="stCards"></div><div class="hint">Прибыль относится к карте, на которую пришла продажа.</div></section>
   </div>
 
   <!-- ВКЛАДКА 5: ПОСТОЯННИКИ -->
@@ -348,11 +348,11 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
   </div>
 
   <p class="note">Важно: это математическая оценка, а не гарантированная прибыль. Фактический результат зависит от доступного ликвидного капитала, исполнения сделок, изменения спреда, комиссий и банковских ограничений.</p>
-  <footer>Локальный калькулятор · значения меняются автоматически</footer><footer>Beta 0.3</footer>
+  <footer>Локальный калькулятор · значения меняются автоматически</footer><footer>Beta 0.4</footer>
 </main>
 
-<nav class="tabbar">
-  <button class="tabbtn active" data-tab="tab-turnover">
+<nav class="tabbar"><button class="tabbtn active" data-tab="tab-home"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11H3z"/><path d="M9 21v-7h6v7"/></svg><span>Главная</span></button>
+  <button class="tabbtn" data-tab="tab-turnover">
     <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
     <span>Обороты</span>
   </button>
@@ -380,6 +380,7 @@ const DICT={"Калькулятор оборота, спреда и расчёт
 let lang='ru';try{const preferred=(navigator.language||'ru').split('-')[0];lang=localStorage.getItem('p2p_lang')||(['ru','hy','en'].includes(preferred)?preferred:'en')}catch(e){}if(!['ru','hy','en'].includes(lang))lang='en';
 const locale=()=>({ru:'ru-RU',hy:'hy-AM',en:'en-US'}[lang]);
 const tr=s=>{const a=DICT[s];return lang==='ru'||!a?s:a[lang==='en'?0:1]};
+Object.assign(DICT,{"Главная": ["Home", "Գլխավոր"], "Рабочий капитал": ["Working capital", "Շրջանառու կապիտալ"], "Остаток AMD на счетах и наличными": ["AMD cash and bank balances", "AMD մնացորդ հաշիվներում և կանխիկ"], "USDT в наличии": ["USDT holdings", "USDT մնացորդ"], "Оценочный курс USDT (AMD)": ["USDT valuation rate (AMD)", "USDT գնահատման փոխարժեք (AMD)"], "Сохранить капитал": ["Save capital", "Պահպանել կապիտալը"], "Общая оценка капитала": ["Total estimated capital", "Կապիտալի ընդհանուր գնահատում"], "Ручная оценка, не банковский баланс. Обновляйте остатки после сделок.": ["Manual estimate, not a bank balance. Update balances after trades.", "Ձեռքով գնահատում, ոչ բանկային մնացորդ։ Թարմացրեք գործարքներից հետո։"], "Прибыль за календарный месяц": ["Calendar month profit", "Օրացուցային ամսվա շահույթ"], "Доступные лимиты карт": ["Remaining card limits", "Քարտերի հասանելի սահմանաչափեր"], "Оборот покупок": ["Buy turnover", "Գնումների շրջանառություն"], "Оборот продаж": ["Sell turnover", "Վաճառքների շրջանառություն"], "Накопленная прибыль": ["Cumulative profit", "Կուտակային շահույթ"], "Резервное копирование": ["Backup", "Պահուստավորում"], "Автокопии на устройстве": ["Automatic local backups", "Ավտոմատ տեղային պատճեններ"], "Скачать копию": ["Export backup", "Ներբեռնել պատճենը"], "Восстановить из файла": ["Restore from file", "Վերականգնել ֆայլից"], "Восстановить предыдущую автокопию": ["Restore previous automatic backup", "Վերականգնել նախորդ ավտոպատճենը"], "Копии остаются на устройстве. Для защиты от удаления приложения скачайте файл отдельно.": ["Backups stay on this device. Export a file to protect against app deletion.", "Պատճենները մնում են սարքում։ Հավելվածի ջնջումից պաշտպանվելու համար արտահանեք ֆայլը։"], "Нет предыдущей копии": ["No previous backup", "Նախորդ պատճեն չկա"], "Заменить текущие данные данными копии?": ["Replace current data with backup data?", "Փոխարինե՞լ տվյալները պատճենով։"], "Некорректная копия": ["Invalid backup", "Անվավեր պատճեն"], "Капитал сохранён": ["Capital saved", "Կապիտալը պահպանված է"], "Копия не сохранена: недостаточно места или хранилище недоступно": ["Backup failed: storage unavailable or full", "Պատճենը չի պահպանվել։"], "Прибыльные продажи": ["Profitable sells", "Շահութաբեր վաճառքներ"], "Убыточные продажи": ["Loss-making sells", "Վնասաբեր վաճառքներ"], "Нет данных": ["No data", "Տվյալներ չկան"]});
 const orig=new WeakMap();const attrs=new WeakMap();
 function translateDOM(){document.documentElement.lang=lang;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,style,textarea'))continue;let now=n.nodeValue;let prev=orig.get(n);let raw=prev&&prev.out===now?prev.raw:now;let key=raw.trim();let val=tr(key);let out=key?raw.replace(key,val):raw;if(out!==now)n.nodeValue=out;orig.set(n,{raw,out});}document.querySelectorAll('[placeholder],[aria-label]').forEach(el=>{for(const k of ['placeholder','aria-label']){if(!el.hasAttribute(k))continue;const now=el.getAttribute(k),a=attrs.get(el)||{},old=a[k],raw=old&&old.out===now?old.raw:now,out=tr(raw);if(out!==now)el.setAttribute(k,out);a[k]={raw,out};attrs.set(el,a)}});document.querySelectorAll('#langPills button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));}
 const nativeAlert=window.alert.bind(window),nativeConfirm=window.confirm.bind(window),nativePrompt=window.prompt.bind(window);window.alert=s=>nativeAlert(tr(s));window.confirm=s=>nativeConfirm(tr(s));window.prompt=(s,v)=>nativePrompt(tr(s),v);
@@ -489,7 +490,8 @@ const LS='p2pj_v1';
 let J=null,lastDeal=null,jMode='pair',sellUManual=false,stRange='30',stData=[],pEdit=null;
 try{J=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!J||!J.cards)J={cards:[1,2,3,4,5].map(i=>({id:'c'+i,name:'Карта '+i,limit:4500000})),startDay:1};
-const jsave=()=>{try{localStorage.setItem(LS,JSON.stringify(J))}catch(e){}};
+const BK='p2p_backup_current', BP='p2p_backup_previous';
+const jsave=()=>{try{localStorage.setItem(LS,JSON.stringify(J));autoBackup()}catch(e){console.error(e)}};
 if(J.v!==3){
   J.v=3;J.orders=J.orders||[];J.acct='reg';J.maxBuy=3;J.maxSell=3;J.by='buy';J.last=J.lastAmount||250000;
   (J.deals||[]).forEach(d=>{const p=String(d.id),n=d.note||'',sell=d.sell!=null?d.sell:d.amount+d.profit;
@@ -559,7 +561,7 @@ function jr(){
     L.slice().reverse().map(o=>{const c=J.cards.find(x=>x.id===o.card),s=o.type==='sell';
       return `<div class="deal${flash.includes(String(o.id))?' new':''}" data-edit="${o.id}"><div>${s?'Продажа':'Покупка'}${o.taker?'<em>тейкер</em>':''} · ${c?esc(c.name):'—'}<small>${dealInfo(o)}</small></div><div><b class="${s?'positive':''}">${s?'+':'−'}${fmt(o.amount)}</b><button class="x" data-del="${o.id}">✕</button></div></div>`}).join('');
   }).join(''):'<div class="note">Пока нет записей.</div>';
-  stats(LG);pr(LG);
+  stats(LG);pr(LG);home(LG);
 }
 
 function jset(){
@@ -776,6 +778,8 @@ function stats(LG){
   for(let d=pdate(from);ymd(d)<=to;d=addDays(d,1))days.push({k:ymd(d),p:0,n:0});
   const idx={};days.forEach(d=>idx[d.k]=d);T.forEach(x=>{const d=idx[x.date];if(d){d.p+=x.profit;d.n++}});
   stData=days;
+  const orders=J.orders.filter(o=>o.date>=from&&o.date<=to);$('aBuy').textContent=fmt(sum(orders.filter(o=>o.type==='buy'),amt));$('aSell').textContent=fmt(sum(orders.filter(o=>o.type==='sell'),amt));$('aWin').textContent=T.filter(x=>x.cost>0&&x.profit>0).length.toLocaleString(locale());$('aLoss').textContent=T.filter(x=>x.cost>0&&x.profit<0).length.toLocaleString(locale());
+  let cp=0;const curve=[0,...days.map(d=>cp+=d.p)],lo=Math.min(...curve),hi=Math.max(...curve),Y=v=>10+(hi-v)/(hi-lo||1)*100;const points=curve.map((v,i)=>`${10+i*320/(curve.length-1)},${Y(v)}`).join(' ');$('cumChart').innerHTML=`<svg viewBox="0 0 340 125" width="100%"><line x1="10" x2="330" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><polyline points="${points}" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>`;
   const total=sum(T,x=>x.profit),act=days.filter(d=>d.n>0);
   const best=act.reduce((m,d)=>!m||d.p>m.p?d:m,null),worst=act.reduce((m,d)=>!m||d.p<m.p?d:m,null);
   const sc=T.filter(x=>x.cost>0),sCost=sum(sc,x=>x.cost),spread=sCost>0?sum(sc,x=>x.profit)/sCost*100:null;
@@ -847,6 +851,19 @@ try{localStorage.removeItem('p2p_pin')}catch(e){}
 function applyTheme(t){document.documentElement.dataset.theme=t;$('thBtn').textContent=t==='light'?'☾':'☀'}
 $('thBtn').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('p2p_theme',t)}catch(e){}applyTheme(t)});
 applyTheme(document.documentElement.dataset.theme||'dark');
+
+function home(LG){LG=LG||ledger();const now=new Date(),today=ymd(now),month=today.slice(0,7),c=J.capital; $('homeCapital').textContent=c?fmt(c.amd+c.usdt*c.rate):'—';$('homeToday').textContent=sg(sum(LG.trades.filter(t=>t.date===today),t=>t.profit));$('homeMonth').textContent=sg(sum(LG.trades.filter(t=>t.date.slice(0,7)===month&&t.date<=today),t=>t.profit));$('homeLimits').textContent=fmt(sum(J.cards,c=>Math.max(0,c.limit-used(c.id,now))));$('homeCards').innerHTML=J.cards.map(c=>`<div class="row"><span>${esc(c.name)}</span><b>${fmt(Math.max(0,c.limit-used(c.id,now)))}</b></div>`).join('');}
+function snapshot(){return {format:'p2p-backup',version:1,date:new Date().toISOString(),journal:J,settings:{lang:localStorage.getItem('p2p_lang'),theme:localStorage.getItem('p2p_theme')}}}
+function autoBackup(){try{const old=localStorage.getItem(BK),next=JSON.stringify(snapshot());if(old&&JSON.stringify(JSON.parse(old).journal)!==JSON.stringify(J))localStorage.setItem(BP,old);localStorage.setItem(BK,next);if($('backupStatus'))$('backupStatus').textContent=new Date().toLocaleString(locale())}catch(e){if($('backupStatus'))$('backupStatus').textContent=tr('Копия не сохранена: недостаточно места или хранилище недоступно')}}
+function validBackup(b){const j=b&&b.journal;return b&&b.format==='p2p-backup'&&b.version===1&&j&&j.v===3&&Array.isArray(j.cards)&&j.cards.every(c=>typeof c.id==='string'&&typeof c.name==='string'&&Number.isFinite(c.limit)&&c.limit>=0)&&Array.isArray(j.orders)&&j.orders.every(o=>typeof o.id==='string'&&typeof o.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.date)&&['buy','sell'].includes(o.type)&&Number.isFinite(o.amount)&&o.amount>=0)&&Array.isArray(j.partners)&&Number.isInteger(j.startDay)&&j.startDay>=1&&j.startDay<=31&&(!j.capital||['amd','usdt','rate'].every(k=>Number.isFinite(j.capital[k])&&j.capital[k]>=0))}
+function restoreBackup(b){if(!validBackup(b)){alert('Некорректная копия');return}if(!confirm('Заменить текущие данные данными копии?'))return;try{localStorage.setItem(BP,JSON.stringify(snapshot()));localStorage.setItem(LS,JSON.stringify(b.journal));localStorage.setItem(BK,JSON.stringify(b));if(['ru','hy','en'].includes(b.settings?.lang))localStorage.setItem('p2p_lang',b.settings.lang);if(['dark','light'].includes(b.settings?.theme))localStorage.setItem('p2p_theme',b.settings.theme);location.reload()}catch(e){alert('Копия не сохранена: недостаточно места или хранилище недоступно')}}
+$('capSave').addEventListener('click',()=>{const ids=['capAmd','capUsdt','capRate'],v=ids.map(id=>Number($(id).value));if(ids.some(id=>!$(id).checkValidity())||v.some(n=>!Number.isFinite(n)||n<0)||v[1]>0&&v[2]<=0){ids.forEach(id=>$(id).reportValidity());if(v[1]>0&&v[2]<=0)$('capRate').focus();return}J.capital={amd:v[0],usdt:v[1],rate:v[2]};jsave();home();toast(tr('Капитал сохранён'))});
+if(J.capital){$('capAmd').value=J.capital.amd;$('capUsdt').value=J.capital.usdt;$('capRate').value=J.capital.rate}
+$('exportBackup').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='P2P-backup-'+ymd(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+$('importBackup').onclick=()=>$('backupFile').click();$('backupFile').onchange=async()=>{try{const f=$('backupFile').files[0];if(f)restoreBackup(JSON.parse(await f.text()))}catch(e){alert('Некорректная копия')}finally{$('backupFile').value=''}};
+$('prevBackup').onclick=()=>{try{const b=localStorage.getItem(BP);if(b)restoreBackup(JSON.parse(b));else alert('Нет предыдущей копии')}catch(e){alert('Некорректная копия')}};
+autoBackup();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoBackup()});
+
 jset();jr();jUI();
 
 calculate();
