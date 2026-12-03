@@ -81,25 +81,17 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
 .top h1{padding-right:92px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-weight:700;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:.35s cubic-bezier(.2,.8,.2,1);z-index:500;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.sell{border-color:var(--accent)}#toast.buy{border-color:var(--blue)}
-/* PIN */
-#lock{position:fixed;inset:0;z-index:1000;background:linear-gradient(160deg,#101d30,#080e19 60%);display:flex;align-items:center;justify-content:center;transition:opacity .35s,transform .35s}
-[data-theme=light] #lock{background:linear-gradient(160deg,#f4f7fb,#dfe7f1)}
-#lock[hidden]{display:none}#lock.out{opacity:0;transform:scale(1.08);pointer-events:none}
-.lbox{text-align:center;width:min(300px,86vw)}.lt{font-size:18px;font-weight:700;margin-bottom:22px}
-.dots{display:flex;justify-content:center;gap:16px;margin-bottom:28px}.dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--muted);transition:.15s}.dots i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.15)}.dots.shake{animation:shake .4s}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pad button{height:68px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:26px;font-weight:600}.pad button:active{background:var(--accent);color:#08231a;transform:scale(.9)}.pad .ghost{visibility:hidden}
-#lCancel{margin-top:22px;background:none;border:0;color:var(--muted);font-size:15px}
 /* Статистика и постоянники */
 .bpos{fill:var(--accent)}.bneg{fill:var(--danger)}.hit{fill:transparent;cursor:pointer}.hit.sel{fill:rgba(128,128,128,.2)}.ax{fill:var(--muted);font-size:10px}
 #stDays svg{display:block;overflow:visible}.stat small+strong+small{margin-top:3px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 </style>
 </head>
 <body>
-<div id="lock" hidden><div class="lbox"><div class="lt" id="lTitle">Введите PIN</div><div class="dots" id="lDots"><i></i><i></i><i></i><i></i></div><div class="pad" id="lPad"></div><button id="lCancel" hidden>Отмена</button></div></div>
-<script>try{if(localStorage.getItem('p2p_pin'))document.getElementById('lock').hidden=false}catch(e){}</script>
-<div class="fab"><button id="lkBtn" hidden aria-label="Lock">🔒</button><button id="thBtn" aria-label="Theme">☀</button></div>
-<div id="toast"></div>
+
+<div class="fab"><button id="settingsBtn" aria-label="Settings">⚙</button><button id="thBtn" aria-label="Theme">☀</button></div>
+<div id="toast"></div><dialog id="appSettings" style="width:min(360px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px"><h2 style="margin-top:0">Настройки</h2><div class="field"><label>Язык приложения</label><div class="pills" style="grid-template-columns:repeat(3,1fr)" id="langPills"><button data-lang="ru">RU</button><button data-lang="hy">ՀԱՅ</button><button data-lang="en">EN</button></div></div><div class="row"><span>Версия</span><b>Beta 0.3</b></div><form method="dialog" class="actions"><button>OK</button></form></dialog>
 
 <main>
   <!-- ВКЛАДКА 1: ОБОРОТЫ И КАРТЫ -->
@@ -304,9 +296,6 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
         <div class="actions"><button id="jExp">Скопировать данные</button><button id="jImp">Восстановить</button></div>
         <div class="hint">«Скопировать» кладёт все записи в буфер обмена: вставь их в Заметки. «Восстановить» просит вставить такой текст обратно.</div>
         <div class="actions"><button id="jCsv">Экспорт в CSV (Excel)</button></div>
-        <h2 style="margin-top:18px">PIN-код</h2>
-        <div class="actions"><button id="pSet">Включить PIN</button><button id="pChg" hidden>Сменить</button><button id="pOff" hidden>Отключить</button></div>
-        <div class="hint">PIN спрашивается при открытии и после 30 секунд в фоне. Это защита от чужих глаз, данные не шифруются. Забыли PIN — только переустановка приложения (данные сотрутся), поэтому делайте копию.</div>
       </details>
     </section>
   </div>
@@ -359,7 +348,7 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
   </div>
 
   <p class="note">Важно: это математическая оценка, а не гарантированная прибыль. Фактический результат зависит от доступного ликвидного капитала, исполнения сделок, изменения спреда, комиссий и банковских ограничений.</p>
-  <footer>Локальный калькулятор · значения меняются автоматически</footer>
+  <footer>Локальный калькулятор · значения меняются автоматически</footer><footer>Beta 0.3</footer>
 </main>
 
 <nav class="tabbar">
@@ -387,7 +376,16 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
 
 <script>
 const $=id=>document.getElementById(id);
-const fmt=n=>Math.round(n).toLocaleString('en-US')+' ֏';
+const DICT={"Калькулятор оборота, спреда и расчётной прибыли. Покупка + продажа считаются одним круговым оборотом.": ["Turnover, spread and estimated profit calculator. A buy and sell count as one round.", "Շրջանառության, սպրեդի և գնահատված շահույթի հաշվիչ։ Գնումը և վաճառքը մեկ շրջան են։"], "01 / Банковские карты": ["01 / Bank cards", "01 / Բանկային քարտեր"], "Количество карт": ["Number of cards", "Քարտերի քանակ"], "Месячный лимит одной карты (AMD)": ["Monthly limit per card (AMD)", "Մեկ քարտի ամսական սահմանաչափ (AMD)"], "02 / Оборотные круги": ["02 / Trading rounds", "02 / Առևտրի շրջաններ"], "Сумма одного круга (AMD)": ["Amount per round (AMD)", "Մեկ շրջանի գումար (AMD)"], "Кругов в день на все карты вместе": ["Daily rounds across all cards", "Օրական շրջաններ բոլոր քարտերով"], "Рабочих дней в месяц": ["Working days per month", "Աշխատանքային օրեր ամսում"], "03 / Доходность": ["03 / Profitability", "03 / Շահութաբերություն"], "Спред": ["Spread", "Սպրեդ"], "Дополнительные расходы / комиссии (%)": ["Additional expenses / fees (%)", "Լրացուցիչ ծախսեր / միջնորդավճարներ (%)"], "Рабочий капитал (AMD)": ["Working capital (AMD)", "Շրջանառու կապիտալ (AMD)"], "04 / Результат расчёта": ["04 / Calculation results", "04 / Հաշվարկի արդյունք"], "Расчётная прибыль за месяц после указанных расходов": ["Estimated monthly profit after expenses", "Գնահատված ամսական շահույթը ծախսերից հետո"], "Оборот за месяц": ["Monthly turnover", "Ամսական շրջանառություն"], "Лимит всех карт": ["Total card limit", "Քարտերի ընդհանուր սահմանաչափ"], "Средняя прибыль в день": ["Average daily profit", "Միջին օրական շահույթ"], "Прибыль с одного круга": ["Profit per round", "Մեկ շրջանի շահույթ"], "Оборот на одну карту": ["Turnover per card", "Մեկ քարտի շրջանառություն"], "Кругов на карту за месяц (в среднем)": ["Average monthly rounds per card", "Միջին ամսական շրջաններ մեկ քարտով"], "Общие расходы": ["Total expenses", "Ընդհանուր ծախսեր"], "Оборот / рабочий капитал": ["Turnover / working capital", "Շրջանառություն / շրջանառու կապիտալ"], "Остаток лимита всех карт": ["Remaining total card limit", "Քարտերի մնացած սահմանաչափ"], "Показать карты": ["Show cards", "Ցույց տալ քարտերը"], "Сбросить": ["Reset", "Վերակայել"], "Калькулятор сделки": ["Deal calculator", "Գործարքի հաշվիչ"], "Точный расчёт чистой прибыли, спреда и маржинальности одного P2P-ордера с учётом комиссий.": ["Calculate net profit, spread and margin for a P2P order including fees.", "Հաշվարկել P2P գործարքի զուտ շահույթը, սպրեդը և մարժան՝ ներառյալ միջնորդավճարները։"], "01 / Параметры входа и выхода": ["01 / Entry and exit parameters", "01 / Գնման և վաճառքի տվյալներ"], "Сумма закупа (AMD)": ["Purchase amount (AMD)", "Գնման գումար (AMD)"], "Курс покупки (AMD)": ["Buy rate (AMD)", "Գնման փոխարժեք (AMD)"], "Курс продажи (AMD)": ["Sell rate (AMD)", "Վաճառքի փոխարժեք (AMD)"], "02 / Комиссии и расходы": ["02 / Fees and expenses", "02 / Միջնորդավճարներ և ծախսեր"], "Комиссия покупки (%)": ["Buy fee (%)", "Գնման միջնորդավճար (%)"], "Комиссия продажи (%)": ["Sell fee (%)", "Վաճառքի միջնորդավճար (%)"], "Фикс. расход на круг (AMD) — перевод/сеть": ["Fixed cost per round (AMD) — transfer/network", "Մեկ շրջանի հաստատուն ծախս (AMD) — փոխանցում/ցանց"], "03 / Итог сделки": ["03 / Deal results", "03 / Գործարքի արդյունք"], "Чистая прибыль со сделки": ["Net profit per deal", "Գործարքի զուտ շահույթ"], "Чистый спред (ROI)": ["Net spread (ROI)", "Զուտ սպրեդ (ROI)"], "Маржа (от выручки)": ["Margin (of revenue)", "Մարժա (հասույթից)"], "Куплено USDT": ["USDT purchased", "Գնված USDT"], "Выручка на выходе": ["Net proceeds", "Զուտ հասույթ"], "Грязный спред (без комиссий)": ["Gross spread (before fees)", "Համախառն սպրեդ (առանց միջնորդավճարների)"], "Курс безубыточности": ["Break-even rate", "Անվնասաբերության փոխարժեք"], "Всего удержано комиссий": ["Total fees", "Ընդհանուր միջնորդավճարներ"], "Прибыль за 3 таких круга": ["Profit for 3 such rounds", "3 նման շրջանի շահույթ"], "Поменять курсы ⇄": ["Swap rates ⇄", "Փոխել փոխարժեքները ⇄"], "Карта для журнала": ["Card for journal", "Մատյանի քարտ"], "Постоянник (необязательно)": ["Regular partner (optional)", "Մշտական գործընկեր (ըստ ցանկության)"], "Тейкер / от постоянника: не считать в дневной лимит": ["Taker / regular partner: exclude from daily limit", "Թեյքեր / մշտական գործընկեր՝ չհաշվել օրական սահմանաչափում"], "Занести в журнал": ["Add to journal", "Ավելացնել մատյանում"], "Журнал": ["Journal", "Մատյան"], "Записывай покупки и продажи отдельными ордерами или сразу кругом. Данные хранятся на этом устройстве.": ["Record buys and sells separately or as a round. Data stays on this device.", "Գրանցեք գնումներն ու վաճառքները առանձին կամ մեկ շրջանով։ Տվյալները պահվում են այս սարքում։"], "Покупок сегодня": ["Buys today", "Այսօրվա գնումներ"], "Продаж сегодня": ["Sells today", "Այսօրվա վաճառքներ"], "Кругов сегодня": ["Rounds today", "Այսօրվա շրջաններ"], "Прибыль сегодня": ["Profit today", "Այսօրվա շահույթ"], "Оборот за период": ["Period turnover", "Ժամանակահատվածի շրջանառություն"], "Прибыль / день": ["Profit / day", "Շահույթ / օր"], "Тейкер-ордера сегодня (вне лимита)": ["Taker orders today (outside limit)", "Այսօրվա թեյքեր պատվերներ (սահմանաչափից դուրս)"], "Прибыль за всё время": ["All-time profit", "Ամբողջ ժամանակի շահույթ"], "Остаток USDT (куплено, не продано)": ["USDT inventory (bought, not sold)", "USDT մնացորդ (գնված, չվաճառված)"], "Себестоимость остатка": ["Inventory cost", "Մնացորդի ինքնարժեք"], "⚠ Продано USDT без покупки": ["⚠ USDT sold without purchase", "⚠ USDT վաճառվել է առանց գնման"], "Прибыль считается по USDT (FIFO): продажа закрывает самые ранние покупки по их курсу. Купленный, но не проданный USDT лежит в остатке и не считается убытком. Записи без курса/USDT считаются по старой схеме.": ["Profit uses FIFO: sales match earliest purchases at their cost. Unsold USDT remains inventory, not a loss. Entries without rate/USDT use the old method.", "Շահույթը հաշվվում է FIFO եղանակով՝ վաճառքը համապատասխանում է առաջին գնումներին։ Չվաճառված USDT-ն մնացորդ է, ոչ թե վնաս։ Առանց փոխարժեքի/USDT գրառումները հաշվվում են հին եղանակով։"], "Записать": ["Record", "Գրանցել"], "Круг": ["Round", "Շրջան"], "Покупка": ["Buy", "Գնում"], "Продажа": ["Sell", "Վաճառք"], "Дата": ["Date", "Ամսաթիվ"], "Карта": ["Card", "Քարտ"], "Купил за (AMD)": ["Bought for (AMD)", "Գնվել է (AMD)"], "Продал за (AMD)": ["Sold for (AMD)", "Վաճառվել է (AMD)"], "Сохранить": ["Save", "Պահպանել"], "Отмена": ["Cancel", "Չեղարկել"], "Лимиты карт": ["Card limits", "Քարտերի սահմանաչափեր"], "История": ["History", "Պատմություն"], "· нажми на запись, чтобы изменить": ["· tap an entry to edit", "· սեղմեք գրառումը խմբագրելու համար"], "Настройки": ["Settings", "Կարգավորումներ"], "Тип аккаунта (лимит ордеров в день)": ["Account type (daily order limit)", "Հաշվի տեսակ (օրական պատվերների սահմանաչափ)"], "Обычный мейкер: 3 + 3": ["Regular maker: 3 + 3", "Սովորական մեյքեր՝ 3 + 3"], "Проверенный мерчант: 4 + 4": ["Verified merchant: 4 + 4", "Հաստատված վաճառող՝ 4 + 4"], "Блочный: 8 + 8": ["Block: 8 + 8", "Բլոկային՝ 8 + 8"], "Свой лимит": ["Custom limit", "Անհատական սահմանաչափ"], "Покупок в день": ["Buys per day", "Օրական գնումներ"], "Продаж в день": ["Sells per day", "Օրական վաճառքներ"], "День сброса лимита карт": ["Card limit reset day", "Քարտի սահմանաչափի վերակայման օր"], "Оборот карты": ["Card turnover", "Քարտի շրջանառություն"], "Покупки": ["Buys", "Գնումներ"], "Продажи": ["Sells", "Վաճառքներ"], "Покупки + продажи": ["Buys + sells", "Գնումներ + վաճառքներ"], "Сброс: 1 = календарный месяц. «Оборот карты» — что банк считает в месячный лимит.": ["Reset: 1 = calendar month. Card turnover defines what counts toward the monthly bank limit.", "Վերակայում՝ 1 = օրացուցային ամիս։ Քարտի շրջանառությունը սահմանում է, թե ինչն է հաշվվում բանկի ամսական սահմանաչափում։"], "Карты": ["Cards", "Քարտեր"], "+ Добавить карту": ["+ Add card", "+ Ավելացնել քարտ"], "Резервная копия": ["Backup", "Պահուստային պատճեն"], "Скопировать данные": ["Copy data", "Պատճենել տվյալները"], "Восстановить": ["Restore", "Վերականգնել"], "«Скопировать» кладёт все записи в буфер обмена: вставь их в Заметки. «Восстановить» просит вставить такой текст обратно.": ["Copy saves records to the clipboard; paste into Notes. Restore asks you to paste that text back.", "Պատճենեք գրառումները և տեղադրեք Նշումներում։ Վերականգնելու համար տեղադրեք նույն տեքստը։"], "Экспорт в CSV (Excel)": ["Export to CSV (Excel)", "Արտահանել CSV (Excel)"], "Статистика": ["Statistics", "Վիճակագրություն"], "Прибыль по дням и по картам, лучший день и средний спред. Считается по USDT (FIFO): купил сегодня, продал завтра — «минуса» не будет.": ["Profit by day and card, best day and average spread. FIFO accounting means buying today and selling tomorrow is not a loss.", "Շահույթ ըստ օրերի և քարտերի, լավագույն օր և միջին սպրեդ։ FIFO հաշվարկով այսօր գնելը և վաղը վաճառելը վնաս չէ։"], "7 дн.": ["7 days", "7 օր"], "30 дн.": ["30 days", "30 օր"], "Период": ["Period", "Ժամանակահատված"], "Всё": ["All", "Բոլորը"], "Лучший день": ["Best day", "Լավագույն օր"], "Худший день": ["Worst day", "Վատագույն օր"], "Средний спред": ["Average spread", "Միջին սպրեդ"], "Сделок": ["Deals", "Գործարքներ"], "Прибыль / активный день": ["Profit / active day", "Շահույթ / ակտիվ օր"], "Прибыль / сделка": ["Profit / deal", "Շահույթ / գործարք"], "Прибыль по дням": ["Daily profit", "Օրական շահույթ"], "Нажми на столбик, чтобы увидеть день.": ["Tap a bar to see the day.", "Սեղմեք սյունակը՝ օրը տեսնելու համար։"], "Прибыль по картам": ["Profit by card", "Շահույթ ըստ քարտի"], "Прибыль относится к карте, на которую пришла продажа.": ["Profit is assigned to the card receiving the sale proceeds.", "Շահույթը վերագրվում է վաճառքի գումարը ստացած քարտին։"], "Постоянники": ["Partners", "Գործընկերներ"], "Контрагенты, с которыми работаешь регулярно: имя, банк и число сделок. Если выбрать постоянника в журнале, запись автоматически помечается как тейкер (вне дневного лимита).": ["Regular counterparties: name, bank and deal count. Selecting a partner marks the entry as taker (outside the daily limit).", "Մշտական գործընկերներ՝ անուն, բանկ և գործարքների քանակ։ Գործընկեր ընտրելիս գրառումը նշվում է որպես թեյքեր (օրական սահմանաչափից դուրս)։"], "Добавить постоянника": ["Add partner", "Ավելացնել գործընկեր"], "Имя": ["Name", "Անուն"], "Банк": ["Bank", "Բանկ"], "Заметка (необязательно)": ["Note (optional)", "Նշում (ըստ ցանկության)"], "Добавить": ["Add", "Ավելացնել"], "Список": ["List", "Ցանկ"], "Важно: это математическая оценка, а не гарантированная прибыль. Фактический результат зависит от доступного ликвидного капитала, исполнения сделок, изменения спреда, комиссий и банковских ограничений.": ["Important: this is an estimate, not guaranteed profit. Actual results depend on available capital, execution, spread changes, fees and bank limits.", "Կարևոր է՝ սա գնահատում է, ոչ թե երաշխավորված շահույթ։ Արդյունքը կախված է կապիտալից, գործարքների կատարումից, սպրեդից, միջնորդավճարներից և բանկային սահմանափակումներից։"], "Локальный калькулятор · значения меняются автоматически": ["Local calculator · values update automatically", "Տեղական հաշվիչ · արժեքները թարմացվում են ինքնաբերաբար"], "Обороты": ["Turnover", "Շրջանառություն"], "Сделка": ["Deal", "Գործարք"], "Скрыть карты": ["Hide cards", "Թաքցնել քարտերը"], "Без постоянника": ["No partner", "Առանց գործընկերոջ"], "Сохранить изменения": ["Save changes", "Պահպանել փոփոխությունները"], "Изменить постоянника": ["Edit partner", "Խմբագրել գործընկերոջը"], "Изменить": ["Edit", "Խմբագրել"], "Удалить": ["Delete", "Ջնջել"], "Записать сделку": ["Record deal", "Գրանցել գործարք"], "банк не указан": ["Bank not specified", "Բանկը նշված չէ"], "Пока никого. Добавь людей, с которыми работаешь регулярно.": ["No partners yet. Add your regular counterparties.", "Դեռ գործընկերներ չկան։ Ավելացրեք մշտական գործընկերներին։"], "В выбранном периоде сделок пока нет.": ["No deals in the selected period.", "Ընտրված ժամանակահատվածում գործարքներ չկան։"], "В этом периоде записей пока нет": ["No entries this period", "Այս ժամանակահատվածում գրառումներ չկան"], "✓ Записано в журнал": ["✓ Added to journal", "✓ Գրանցված է մատյանում"], "✓ Круг записан": ["✓ Round recorded", "✓ Շրջանը գրանցված է"], "▼ Покупка записана": ["▼ Buy recorded", "▼ Գնումը գրանցված է"], "▲ Продажа записана": ["▲ Sell recorded", "▲ Վաճառքը գրանցված է"], "✓ Изменения сохранены": ["✓ Changes saved", "✓ Փոփոխությունները պահպանված են"], "✓ Постоянник добавлен": ["✓ Partner added", "✓ Գործընկերը ավելացված է"], "Укажи имя.": ["Enter a name.", "Նշեք անունը։"], "Укажи сумму.": ["Enter an amount.", "Նշեք գումարը։"], "Укажи дату и карту.": ["Select a date and card.", "Ընտրեք ամսաթիվ և քարտ։"], "Укажи, за сколько купил.": ["Enter the purchase amount.", "Նշեք գնման գումարը։"], "Укажи, за сколько продал.": ["Enter the sale amount.", "Նշեք վաճառքի գումարը։"], "Удалить круг (покупку и продажу)?": ["Delete the round (buy and sell)?", "Ջնջե՞լ շրջանը (գնումը և վաճառքը)։"], "Удалить запись?": ["Delete entry?", "Ջնջե՞լ գրառումը։"], "Данные скопированы. Вставь их в Заметки.": ["Data copied. Paste into Notes.", "Տվյալները պատճենված են։ Տեղադրեք Նշումներում։"], "Скопируй этот текст:": ["Copy this text:", "Պատճենեք այս տեքստը՝"], "Вставь скопированные данные:": ["Paste copied data:", "Տեղադրեք պատճենված տվյալները՝"], "Заменить текущие данные журнала?": ["Replace current journal data?", "Փոխարինե՞լ մատյանի ընթացիկ տվյալները։"], "Данные восстановлены.": ["Data restored.", "Տվյալները վերականգնված են։"], "Не удалось прочитать данные.": ["Could not read data.", "Չհաջողվեց կարդալ տվյալները։"], "У этой карты есть записи в истории, удалить её нельзя.": ["This card has history and cannot be deleted.", "Այս քարտն ունի գրառումներ և չի կարող ջնջվել։"], "Курс ֏": ["Rate ֏", "Փոխարժեք ֏"], "Например, Арам": ["e.g. Aram", "Օրինակ՝ Արամ"], "Ник, телефон, условия": ["Nickname, phone, terms", "Մականուն, հեռախոս, պայմաններ"], "Язык приложения": ["App language", "Հավելվածի լեզու"], "Версия": ["Version", "Տարբերակ"], "Сделок:": ["Deals:", "Գործարքներ՝"], "Осталось": ["Remaining", "Մնացել է"], "· ордеров:": ["· orders:", "· պատվերներ՝"], "тейкер": ["taker", "թեյքեր"], "· объём": ["· volume", "· ծավալ"], "· прибыль": ["· profit", "· շահույթ"], "Последняя:": ["Last:", "Վերջին՝"], "· ср. спред": ["· avg. spread", "· միջին սպրեդ"], "Круг = покупка + продажа на одну карту. Укажи курс покупки, USDT посчитается сам.": ["A round is a buy and sell on one card. Enter the buy rate to calculate USDT.", "Շրջանը մեկ քարտով գնում և վաճառք է։ Նշեք գնման փոխարժեքը՝ USDT-ն հաշվարկելու համար։"], "Укажи курс или USDT, иначе покупка посчитается как минус (старая схема).": ["Enter rate or USDT; otherwise the buy counts as a loss (legacy method).", "Նշեք փոխարժեքը կամ USDT-ն, հակառակ դեպքում գնումը կհաշվվի որպես վնաս։"], "Укажи курс или USDT, чтобы прибыль считалась по USDT.": ["Enter rate or USDT to calculate profit using USDT.", "Նշեք փոխարժեքը կամ USDT-ն՝ շահույթը USDT-ով հաշվելու համար։"]};
+let lang='ru';try{const preferred=(navigator.language||'ru').split('-')[0];lang=localStorage.getItem('p2p_lang')||(['ru','hy','en'].includes(preferred)?preferred:'en')}catch(e){}if(!['ru','hy','en'].includes(lang))lang='en';
+const locale=()=>({ru:'ru-RU',hy:'hy-AM',en:'en-US'}[lang]);
+const tr=s=>{const a=DICT[s];return lang==='ru'||!a?s:a[lang==='en'?0:1]};
+const orig=new WeakMap();const attrs=new WeakMap();
+function translateDOM(){document.documentElement.lang=lang;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,style,textarea'))continue;let now=n.nodeValue;let prev=orig.get(n);let raw=prev&&prev.out===now?prev.raw:now;let key=raw.trim();let val=tr(key);let out=key?raw.replace(key,val):raw;if(out!==now)n.nodeValue=out;orig.set(n,{raw,out});}document.querySelectorAll('[placeholder],[aria-label]').forEach(el=>{for(const k of ['placeholder','aria-label']){if(!el.hasAttribute(k))continue;const now=el.getAttribute(k),a=attrs.get(el)||{},old=a[k],raw=old&&old.out===now?old.raw:now,out=tr(raw);if(out!==now)el.setAttribute(k,out);a[k]={raw,out};attrs.set(el,a)}});document.querySelectorAll('#langPills button').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));}
+const nativeAlert=window.alert.bind(window),nativeConfirm=window.confirm.bind(window),nativePrompt=window.prompt.bind(window);window.alert=s=>nativeAlert(tr(s));window.confirm=s=>nativeConfirm(tr(s));window.prompt=(s,v)=>nativePrompt(tr(s),v);
+
+const dec=(n,k=2)=>Number(n).toLocaleString(locale(),{minimumFractionDigits:k,maximumFractionDigits:k,useGrouping:false});
+const fmt=n=>Math.round(n).toLocaleString(locale())+' ֏';
 
 document.querySelectorAll('.tabbtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
@@ -409,7 +407,7 @@ function calculate(){
   const fullRounds=amount>0&&cards?+(turnover/amount/cards).toFixed(1):0;
   $('profit').textContent=fmt(profit);$('turnover').textContent=fmt(turnover);$('capacity').textContent=fmt(capacity);
   $('dailyProfit').textContent=fmt(days?profit/days:0);$('roundProfit').textContent=fmt(amount*(spread-fee)/100);
-  $('perCard').textContent=fmt(perCard);$('rounds').textContent=fullRounds.toLocaleString('en-US');
+  $('perCard').textContent=fmt(perCard);$('rounds').textContent=fullRounds.toLocaleString(locale());
   $('expenses').textContent=fmt(expenses);$('capitalTurns').textContent=capital?(turnover/capital).toFixed(1)+'×':'—';
   $('remaining').textContent=fmt(Math.max(0,capacity-turnover));
   
@@ -463,13 +461,13 @@ function calcDeal(){
 
   $('dHero').classList.toggle('loss',netProfit<0);
   $('dNetProfit').textContent=(netProfit>0?'+':'')+fmt(netProfit);
-  $('dNetSpread').textContent=(netSpread>0?'+':'')+netSpread.toFixed(2)+'%';
-  $('dMargin').textContent=margin.toFixed(2)+'%';
-  $('dUsdt').textContent=netUsdt.toFixed(2)+' USDT';
+  $('dNetSpread').textContent=(netSpread>0?'+':'')+dec(netSpread)+'%';
+  $('dMargin').textContent=dec(margin)+'%';
+  $('dUsdt').textContent=dec(netUsdt)+' USDT';
   $('dRevenue').textContent=fmt(netRev);
   
-  $('dGrossSpread').textContent=`${grossSpreadPct>=0?'+':''}${grossSpreadPct.toFixed(2)}% (${rateDiff>=0?'+':''}${rateDiff.toFixed(2)} ֏)`;
-  $('dBreakeven').textContent=breakeven.toFixed(2)+' ֏';
+  $('dGrossSpread').textContent=`${grossSpreadPct>=0?'+':''}${dec(grossSpreadPct)}% (${rateDiff>=0?'+':''}${dec(rateDiff)} ֏)`;
+  $('dBreakeven').textContent=dec(breakeven)+' ֏';
   $('dTotalFees').textContent=fmt(totalFees);
   $('dThreeRounds').textContent=(netProfit>0?'+':'')+fmt(netProfit*3);
 }
@@ -506,7 +504,7 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pdate=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const dayLbl=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const dayLbl=d=>d.toLocaleDateString(locale(),{day:'numeric',month:'short'});
 const diffDays=(a,b)=>Math.round((a-b)/864e5);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sg=n=>(n>0?'+':'')+fmt(n);
@@ -530,9 +528,9 @@ function jr(){
   $('jTodayProfit').textContent=sg(tp[t]||0);
   $('jPTurn').textContent=fmt(sum(inP.filter(cnt),amt));$('jAvgDay').textContent=fmt(mp/elapsed);
   $('jTk').textContent=today.length-mk.length;$('jAll').textContent=sg(sum(LG.trades,x=>x.profit));
-  $('jInv').textContent=LG.inv.toFixed(2)+' USDT';
+  $('jInv').textContent=dec(LG.inv)+' USDT';
   $('jInvCost').textContent=LG.inv>0.005?`${fmt(LG.invCost)} (ср. ${(LG.invCost/LG.inv).toFixed(2)} ֏)`:'—';
-  $('jShortRow').style.display=LG.short>0.005?'':'none';$('jShort').textContent=LG.short.toFixed(2)+' USDT';
+  $('jShortRow').style.display=LG.short>0.005?'':'none';$('jShort').textContent=dec(LG.short)+' USDT';
 
   const sel=$('jCard'),v=sel.value;
   sel.innerHTML=J.cards.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
@@ -786,7 +784,7 @@ function stats(LG){
   $('stProfit').textContent=sg(total);
   $('stBest').textContent=best?sg(best.p):'—';$('stBestD').textContent=best?dayLbl(pdate(best.k)):'';
   $('stWorst').textContent=worst?sg(worst.p):'—';$('stWorstD').textContent=worst?dayLbl(pdate(worst.k)):'';
-  $('stSpread').textContent=spread==null?'—':(spread>0?'+':'')+spread.toFixed(2)+'%';
+  $('stSpread').textContent=spread==null?'—':(spread>0?'+':'')+dec(spread)+'%';
   $('stDeals').textContent=T.length;
   $('stPerDay').textContent=act.length?sg(total/act.length):'—';
   $('stPerDeal').textContent=T.length?sg(total/T.length):'—';
@@ -795,7 +793,7 @@ function stats(LG){
   const cr=J.cards.map(c=>{const t=T.filter(x=>x.card===c.id),k=t.filter(x=>x.cost>0),kc=sum(k,x=>x.cost);
     return{c,p:sum(t,x=>x.profit),n:t.length,sp:kc>0?sum(k,x=>x.profit)/kc*100:null}}).sort((a,b)=>b.p-a.p);
   const mxa=Math.max(1,...cr.map(r=>Math.abs(r.p)));
-  $('stCards').innerHTML=cr.map(r=>`<div class="jcard"><div class="jh"><b>${esc(r.c.name)}</b><span class="${r.p<0?'neg':'positive'}">${sg(r.p)}</span></div><div class="bar"><i class="${r.p<0?'full':''}" style="width:${(Math.abs(r.p)/mxa*100).toFixed(1)}%"></i></div><div class="jinfo">Сделок: <b>${r.n}</b>${r.sp!=null?` · ср. спред <b>${r.sp.toFixed(2)}%</b>`:''}</div></div>`).join('');
+  $('stCards').innerHTML=cr.map(r=>`<div class="jcard"><div class="jh"><b>${esc(r.c.name)}</b><span class="${r.p<0?'neg':'positive'}">${sg(r.p)}</span></div><div class="bar"><i class="${r.p<0?'full':''}" style="width:${(Math.abs(r.p)/mxa*100).toFixed(1)}%"></i></div><div class="jinfo">Сделок: <b>${r.n}</b>${r.sp!=null?` · ср. спред <b>${dec(r.sp)}%</b>`:''}</div></div>`).join('');
 }
 $('stRange').addEventListener('click',e=>{const r=e.target.dataset.r;if(!r)return;stRange=r;$('stRange').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.r===r));stats()});
 $('stDays').addEventListener('click',e=>{
@@ -845,44 +843,17 @@ $('pList').addEventListener('click',e=>{
 });
 
 /* ===== тема и PIN ===== */
-const PK='p2p_pin';let lMode='unlock',lBuf='',lTmp='',hiddenAt=0;
+try{localStorage.removeItem('p2p_pin')}catch(e){}
 function applyTheme(t){document.documentElement.dataset.theme=t;$('thBtn').textContent=t==='light'?'☾':'☀'}
 $('thBtn').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('p2p_theme',t)}catch(e){}applyTheme(t)});
 applyTheme(document.documentElement.dataset.theme||'dark');
-const hashPin=async p=>{const b=new TextEncoder().encode('p2p:'+p);if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}return btoa('p2p:'+p)};
-const lDots=()=>$('lDots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<lBuf.length));
-function lockShow(mode,title){lMode=mode;lBuf='';lTmp='';$('lTitle').textContent=title;$('lCancel').hidden=mode==='unlock';const l=$('lock');l.classList.remove('out');l.hidden=false;lDots()}
-function lockHide(){const l=$('lock');l.classList.add('out');setTimeout(()=>{l.hidden=true;l.classList.remove('out')},350)}
-function wrong(msg){const d=$('lDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');lBuf='';if(msg)$('lTitle').textContent=msg;setTimeout(lDots,400)}
-function pinUI(){const has=!!localStorage.getItem(PK);$('pSet').hidden=has;$('pChg').hidden=!has;$('pOff').hidden=!has;$('lkBtn').hidden=!has}
-async function lPress(k){
-  if(k==='del'){lBuf=lBuf.slice(0,-1);lDots();return}
-  if(lBuf.length>=4)return;lBuf+=k;lDots();if(lBuf.length<4)return;
-  const h=await hashPin(lBuf),cur=localStorage.getItem(PK);
-  if(lMode==='set1'){lTmp=lBuf;lBuf='';lMode='set2';$('lTitle').textContent='Повторите PIN';lDots()}
-  else if(lMode==='set2'){if(lBuf===lTmp){localStorage.setItem(PK,h);lockHide();toast('✓ PIN установлен');pinUI()}else{lMode='set1';wrong('PIN не совпал. Придумайте заново')}}
-  else if(h===cur){
-    if(lMode==='unlock')lockHide();
-    else if(lMode==='off'){localStorage.removeItem(PK);lockHide();toast('PIN отключён');pinUI()}
-    else{lBuf='';lMode='set1';$('lTitle').textContent='Новый PIN';lDots()}
-  }else wrong('Неверный PIN');
-}
-$('lPad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<button class="ghost" disabled></button>':`<button data-k="${k==='⌫'?'del':k}">${k}</button>`).join('');
-$('lPad').addEventListener('click',e=>{const k=e.target.dataset.k;if(k)lPress(k)});
-$('lCancel').addEventListener('click',lockHide);
-$('pSet').addEventListener('click',()=>lockShow('set1','Придумайте PIN'));
-$('pChg').addEventListener('click',()=>lockShow('chg','Введите текущий PIN'));
-$('pOff').addEventListener('click',()=>lockShow('off','Введите PIN для отключения'));
-$('lkBtn').addEventListener('click',()=>lockShow('unlock','Введите PIN'));
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();return}
-  if(localStorage.getItem(PK)&&hiddenAt&&Date.now()-hiddenAt>30000&&$('lock').hidden)lockShow('unlock','Введите PIN');
-});
-pinUI();
 jset();jr();jUI();
 
 calculate();
 calcDeal();
+$('settingsBtn').addEventListener('click',()=>$('appSettings').showModal());
+$('langPills').addEventListener('click',e=>{const l=e.target.dataset.lang;if(!l)return;lang=l;try{localStorage.setItem('p2p_lang',l)}catch(e){}translateDOM();calculate();calcDeal();jr();jUI();translateDOM()});
+translateDOM();new MutationObserver(translateDOM).observe(document.body,{subtree:true,childList:true,characterData:true});
 </script>
 </body>
 </html>
