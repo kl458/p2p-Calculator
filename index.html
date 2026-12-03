@@ -86,12 +86,31 @@ button{transition:transform .12s,background .2s}button:active{transform:scale(.9
 #stDays svg{display:block;overflow:visible}.stat small+strong+small{margin-top:3px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
+
+/* Beta 0.5: mobile interaction and keyboard */
+html {touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-padding-bottom:100px;}
+body,button,a,summary,label,.deal,.hit {touch-action:manipulation;}
+button,.tabbar,.fab,.pills,summary,.primary,.deal { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+input,textarea,[contenteditable] { -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
+input:not([type=checkbox]):not([type=range]):not([type=radio]):not([type=file]),select,textarea {font-size:16px!important;}
+.tabbtn {min-height:44px;justify-content:center;}
+.fab button {width:44px;height:44px;}
+.tab-content.active .panel,.tab-content.active .top {animation-duration:.20s;animation-delay:0s!important;}
+.bar i {animation-duration:.28s;}
+button:focus-visible,a:focus-visible,summary:focus-visible {outline:2px solid var(--blue);outline-offset:3px;}
+html.keyboard-open .tabbar,html.keyboard-open .fab {visibility:hidden;pointer-events:none;}
+html.keyboard-open body {padding-bottom:calc(24px + var(--keyboard-inset,0px));}
+html.keyboard-open {scroll-padding-bottom:calc(20px + var(--keyboard-inset,0px));}
+html.keyboard-open #toast {bottom:calc(16px + var(--keyboard-inset,0px));}
+html.keyboard-open #appSettings {max-height:var(--visible-dialog-height,70dvh)!important;}
+#toast {max-width:calc(100vw - 32px);white-space:normal;text-align:center;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
 </style>
 </head>
 <body>
 
 <div class="fab"><button id="settingsBtn" aria-label="Settings">⚙</button><button id="thBtn" aria-label="Theme">☀</button></div>
-<div id="toast"></div><dialog id="appSettings" style="max-height:85dvh;overflow:auto;width:min(360px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px"><h2 style="margin-top:0">Настройки</h2><div class="field"><label>Язык приложения</label><div class="pills" style="grid-template-columns:repeat(3,1fr)" id="langPills"><button data-lang="ru">RU</button><button data-lang="hy">ՀԱՅ</button><button data-lang="en">EN</button></div></div><div class="row"><span>Версия</span><b>Beta 0.4</b></div><section><h3>Резервное копирование</h3><div class="row"><span>Автокопии на устройстве</span><b id="backupStatus">—</b></div><div class="actions"><button id="exportBackup" type="button">Скачать копию</button></div><div class="actions"><button id="importBackup" type="button">Восстановить из файла</button></div><div class="actions"><button id="prevBackup" type="button">Восстановить предыдущую автокопию</button></div><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">Копии остаются на устройстве. Для защиты от удаления приложения скачайте файл отдельно.</p></section><form method="dialog" class="actions"><button>OK</button></form></dialog>
+<div id="toast"></div><dialog id="appSettings" style="max-height:85dvh;overflow:auto;width:min(360px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px"><h2 style="margin-top:0">Настройки</h2><div class="field"><label>Язык приложения</label><div class="pills" style="grid-template-columns:repeat(3,1fr)" id="langPills"><button data-lang="ru">RU</button><button data-lang="hy">ՀԱՅ</button><button data-lang="en">EN</button></div></div><div class="row"><span>Версия</span><b>Beta 0.5</b></div><section><h3>Резервное копирование</h3><div class="row"><span>Автокопии на устройстве</span><b id="backupStatus">—</b></div><div class="actions"><button id="exportBackup" type="button">Скачать копию</button></div><div class="actions"><button id="importBackup" type="button">Восстановить из файла</button></div><div class="actions"><button id="prevBackup" type="button">Восстановить предыдущую автокопию</button></div><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="note">Копии остаются на устройстве. Для защиты от удаления приложения скачайте файл отдельно.</p></section><form method="dialog" class="actions"><button>OK</button></form></dialog>
 
 <main>
   <!-- ВКЛАДКА 1: ОБОРОТЫ И КАРТЫ -->
@@ -348,7 +367,7 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
   </div>
 
   <p class="note">Важно: это математическая оценка, а не гарантированная прибыль. Фактический результат зависит от доступного ликвидного капитала, исполнения сделок, изменения спреда, комиссий и банковских ограничений.</p>
-  <footer>Локальный калькулятор · значения меняются автоматически</footer><footer>Beta 0.4</footer>
+  <footer>Локальный калькулятор · значения меняются автоматически</footer><footer>Beta 0.5</footer>
 </main>
 
 <nav class="tabbar"><button class="tabbtn active" data-tab="tab-home"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11H3z"/><path d="M9 21v-7h6v7"/></svg><span>Главная</span></button>
@@ -394,7 +413,8 @@ document.querySelectorAll('.tabbtn').forEach(btn=>{
     document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
     btn.classList.add('active');
     $(btn.dataset.tab).classList.add('active');
-    window.scrollTo({top:0,behavior:'smooth'});
+    if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+    window.scrollTo({top:0,behavior:'auto'});
   });
 });
 
@@ -871,6 +891,30 @@ calcDeal();
 $('settingsBtn').addEventListener('click',()=>$('appSettings').showModal());
 $('langPills').addEventListener('click',e=>{const l=e.target.dataset.lang;if(!l)return;lang=l;try{localStorage.setItem('p2p_lang',l)}catch(e){}translateDOM();calculate();calcDeal();jr();jUI();translateDOM()});
 translateDOM();new MutationObserver(translateDOM).observe(document.body,{subtree:true,childList:true,characterData:true});
+
+// Beta 0.5: visual viewport adapts to the software keyboard, not pinch zoom.
+(()=>{
+ const root=document.documentElement,vv=window.visualViewport;
+ const editable=el=>el instanceof HTMLElement && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]),textarea,[contenteditable=true]');
+ let baseline=vv?vv.height:window.innerHeight,raf=0;
+ function update(){
+   const focused=editable(document.activeElement),height=vv?vv.height:window.innerHeight,scale=vv?vv.scale:1;
+   if(!focused && Math.abs(scale-1)<.05)baseline=Math.max(height,window.innerHeight);
+   const open=focused && Math.abs(scale-1)<.05 && Math.max(baseline,window.innerHeight)-height>120;
+   const inset=open?Math.max(0,window.innerHeight-height-(vv?vv.offsetTop:0)):0;
+   root.classList.toggle('keyboard-open',open);
+   root.style.setProperty('--keyboard-inset',inset+'px');
+   root.style.setProperty('--visible-dialog-height',Math.max(120,height-32)+'px');
+   if(open){const el=document.activeElement,r=el.getBoundingClientRect(),top=vv?vv.offsetTop:0;if(r.bottom>top+height-16||r.top<top+12)el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}
+ }
+ function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(update);}
+ document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);
+ window.addEventListener('resize',schedule);window.addEventListener('orientationchange',()=>{baseline=0;schedule();});
+ if(vv){vv.addEventListener('resize',schedule);vv.addEventListener('scroll',schedule);}
+ // Haptics where the browser implements the Vibration API; no iOS workaround.
+ document.addEventListener('click',e=>{const b=e.target instanceof Element?e.target.closest('.tabbtn,.primary,#capSave,#dSwapRates'):null;if(b&&!b.disabled&&typeof navigator.vibrate==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{navigator.vibrate(8)}catch(_){}}});
+ schedule();
+})();
 </script>
 </body>
 </html>
